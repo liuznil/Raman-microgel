@@ -8,7 +8,6 @@ microgel_raman_results/
 microgel_raman_envelope_results/
 
 # LaTeX build artifacts and generated manuscript PDF
-microgel_raman_saa.tex
 microgel_raman_paper.md
 *.aux
 *.log
