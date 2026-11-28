@@ -1,0 +1,23 @@
+.venv/
+__pycache__/
+*.py[cod]
+
+# Local benchmark data and generated analysis outputs
+ramanbench/
+microgel_raman_results/
+microgel_raman_envelope_results/
+microgel_raman_validation_results/
+microgel_raman_figures/
+
+# LaTeX build artifacts and generated manuscript PDF
+*.aux
+*.log
+*.out
+*.spl
+*.toc
+*.fls
+*.fdb_latexmk
+*.pdf
+
+# Local notes and temporary files
+000.txt
