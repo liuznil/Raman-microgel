@@ -17,7 +17,7 @@ microgel_raman_paper.md
 *.toc
 *.fls
 *.fdb_latexmk
-*.pdf
+microgel_raman_saa.pdf
 
 # Local notes and temporary files
 000.txt
