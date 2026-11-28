@@ -1,0 +1,9 @@
+{
+  "view": "rb_envelope_summary_fusion",
+  "observed_rmse_nm": 58.04302058747577,
+  "n_permutations": 1000,
+  "null_median_rmse_nm": 76.94476084496199,
+  "null_p95_rmse_nm": 84.36607586477594,
+  "empirical_p_lower_tail": 0.000999000999000999,
+  "note": "Exploratory; unadjusted for selection of the view."
+}

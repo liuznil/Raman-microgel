@@ -1,0 +1,30 @@
+{
+  "data_root": "ramanbench",
+  "seed": 42,
+  "outer_folds": 5,
+  "inner_folds": 4,
+  "fixed_pls_components": 12,
+  "nested_component_grid": [
+    2,
+    4,
+    6,
+    8,
+    12
+  ],
+  "n_bins": 24,
+  "savgol_window_points": 11,
+  "savgol_polyorder": 2,
+  "envelope_window_points": 31,
+  "n_bootstrap": 1000,
+  "n_permutations": 1000,
+  "importance_repeats": 3,
+  "importance_top_fraction": 0.2,
+  "low_range_cm-1": [
+    100.0,
+    799.9
+  ],
+  "fingerprint_range_cm-1": [
+    800.0,
+    1850.0
+  ]
+}

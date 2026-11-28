@@ -1,0 +1,9 @@
+{
+  "python": "3.14.3",
+  "platform": "Windows-11-10.0.26100-SP0",
+  "numpy": "2.5.4",
+  "pandas": "2.3.3",
+  "scipy": "1.17.1",
+  "scikit-learn": "1.8.0",
+  "pyarrow": "25.0.1"
+}

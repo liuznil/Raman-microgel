@@ -23,7 +23,7 @@ specific phonon, scattering, or collective-mode mechanism.
 - `microgel_raman_saa.tex`: LaTeX manuscript source.
 - `requirements.txt`: Python dependencies used by the scripts.
 - `microgel_raman_validation_results/`: generated CSV and JSON analysis results.
-- `microgel_raman_figures/`: generated PDF and PNG publication figures.
+- `microgel_raman_figures/`: generated PDF and TIFF publication figures.
 
 ## Data and execution
 

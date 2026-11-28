@@ -9,6 +9,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
+from matplotlib.lines import Line2D
 from matplotlib.ticker import FormatStrFormatter, MaxNLocator
 
 
@@ -22,21 +23,59 @@ LABELS = {
     "raw_fingerprint": "Raw fingerprint",
     "raw_global": "Raw global",
 }
-# Within each figure, series are assigned in this order. Keeping the order
-# figure-local avoids implying that a color represents the same variable in
-# figures with different series definitions.
-SEQUENTIAL_COLORS = ["#2f6db0", "#5a9e59", "#e6b800", "#c94747"]
+
+# Okabe-Ito colour-blind-safe palette. Series are assigned in this order within
+# each figure; markers/line styles also differ so that figures remain readable
+# in greyscale print (Elsevier artwork guidance).
+SEQUENTIAL_COLORS = ["#0072B2", "#E69F00", "#009E73", "#D55E00"]
+
+# Elsevier artwork widths: single column 90 mm, 1.5 column 140 mm, double 190 mm.
+MM = 1.0 / 25.4
+W_SINGLE, W_ONE_HALF, W_DOUBLE = 90 * MM, 140 * MM, 190 * MM
+
+# Elsevier graphical abstract: >= 1328 x 531 px (w x h), 2.5:1, readable at 5 x 13 cm.
+GA_SIZE_IN = (13.0 / 2.54, 5.2 / 2.54)
+
+MIN_FONT_PT = 7.0  # smallest text at final reproduction size
+RASTER_DPI = 600   # TIFF copies for submission (vector PDF is the primary format)
+
+
+def _pick_font() -> str:
+    """Use Arial (Elsevier-preferred); fall back to metric-compatible sans fonts."""
+    from matplotlib import font_manager
+
+    installed = {f.name for f in font_manager.fontManager.ttflist}
+    for name in ("Arial", "Helvetica", "Liberation Sans", "Nimbus Sans", "DejaVu Sans"):
+        if name in installed:
+            return name
+    return "DejaVu Sans"
 
 
 def style() -> None:
+    font = _pick_font()
     plt.rcParams.update(
         {
-            "font.family": "DejaVu Sans",
-            "font.size": 9,
-            "axes.titlesize": 10,
-            "axes.labelsize": 9,
+            "font.family": "sans-serif",
+            "font.sans-serif": [font, "DejaVu Sans"],
+            "mathtext.fontset": "custom",
+            "mathtext.rm": font,
+            "mathtext.it": f"{font}:italic",
+            "mathtext.bf": f"{font}:bold",
+            "mathtext.cal": font,
+            "mathtext.sf": font,
+            "mathtext.tt": font,
+            "mathtext.default": "regular",
+            "pdf.fonttype": 42,  # embed TrueType fonts (no Type 3 fonts)
+            "ps.fonttype": 42,
+            "font.size": 8,
+            "axes.titlesize": 8,
+            "axes.labelsize": 8,
+            "xtick.labelsize": MIN_FONT_PT,
+            "ytick.labelsize": MIN_FONT_PT,
+            "legend.fontsize": MIN_FONT_PT,
+            "axes.linewidth": 0.6,
             "figure.dpi": 150,
-            "savefig.dpi": 300,
+            "savefig.dpi": RASTER_DPI,
             "axes.spines.top": False,
             "axes.spines.right": False,
         }
@@ -44,55 +83,182 @@ def style() -> None:
 
 
 def save(fig: plt.Figure, out: Path, stem: str) -> None:
+    """Write vector PDF plus an LZW-compressed TIFF copy (no in-figure titles)."""
     fig.tight_layout()
     fig.savefig(out / f"{stem}.pdf", bbox_inches="tight")
-    fig.savefig(out / f"{stem}.png", bbox_inches="tight")
+    fig.savefig(
+        out / f"{stem}.tiff",
+        bbox_inches="tight",
+        dpi=RASTER_DPI,
+        pil_kwargs={"compression": "tiff_lzw"},
+    )
     plt.close(fig)
 
 
-def performance(out: Path, results: Path) -> None:
-    data = pd.read_csv(results / "cv_summary.csv")
-    names = list(LABELS)
-    data = (
-        data[data["view"].isin(names)]
-        .set_index("view")
-        .loc[names]
-        .reset_index()
-        .sort_values("rmse_nm")
+def panel_label(ax: plt.Axes, text: str) -> None:
+    """Bold panel label; descriptive titles belong in the manuscript caption."""
+    ax.text(
+        -0.02, 1.04, text, transform=ax.transAxes, ha="left", va="bottom",
+        fontsize=9, fontweight="bold",
     )
+
+
+def percentile_interval(values: np.ndarray) -> tuple[float, float]:
+    low, high = np.quantile(values, [0.025, 0.975])
+    return float(low), float(high)
+
+
+def grouped_comparison_bootstrap(
+    residuals: pd.DataFrame,
+    views: list[str],
+    reference: str,
+    n_bootstrap: int = 1000,
+    random_state: int = 42,
+) -> pd.DataFrame:
+    """Paired group bootstrap of fixed-CV RMSEs and differences from reference."""
+    subsets = {view: residuals[residuals["view"] == view].reset_index(drop=True) for view in views}
+    target = subsets[reference]["target_nm"].to_numpy()
+    if any(not np.array_equal(frame["target_nm"].to_numpy(), target) for frame in subsets.values()):
+        raise ValueError("Selected residual views must have identical spectrum ordering.")
+    groups = np.unique(target)
+    group_indices = {group: np.flatnonzero(target == group) for group in groups}
+    errors = {view: subsets[view]["residual_nm"].to_numpy() for view in views}
+    rmse_draws = {view: np.empty(n_bootstrap) for view in views}
+    difference_draws = {view: np.empty(n_bootstrap) for view in views}
+    rng = np.random.default_rng(random_state)
+    for draw in range(n_bootstrap):
+        sampled = rng.choice(groups, size=len(groups), replace=True)
+        indices = np.concatenate([group_indices[group] for group in sampled])
+        reference_rmse = np.sqrt(np.mean(np.square(errors[reference][indices])))
+        for view in views:
+            current_rmse = np.sqrt(np.mean(np.square(errors[view][indices])))
+            rmse_draws[view][draw] = current_rmse
+            difference_draws[view][draw] = current_rmse - reference_rmse
+    rows = []
+    for view in views:
+        point_rmse = float(np.sqrt(np.mean(np.square(errors[view]))))
+        point_difference = point_rmse - float(np.sqrt(np.mean(np.square(errors[reference]))))
+        rmse_low, rmse_high = percentile_interval(rmse_draws[view])
+        difference_low, difference_high = percentile_interval(difference_draws[view])
+        rows.append(
+            {
+                "view": view,
+                "rmse_nm": point_rmse,
+                "rmse_ci_low": rmse_low,
+                "rmse_ci_high": rmse_high,
+                "delta_rmse_nm": point_difference,
+                "delta_ci_low": difference_low,
+                "delta_ci_high": difference_high,
+                "reference_view": reference,
+                "n_bootstrap": n_bootstrap,
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+def grouped_bin_bootstrap(
+    residuals: pd.DataFrame,
+    n_bootstrap: int = 1000,
+    random_state: int = 123,
+) -> pd.DataFrame:
+    """Bootstrap diameter groups within each target-size bin for conditional errors."""
+    rng = np.random.default_rng(random_state)
+    rows = []
+    for size_bin, subset in residuals.groupby("size_bin", observed=True, sort=False):
+        subset = subset.reset_index(drop=True)
+        targets = subset["target_nm"].to_numpy()
+        residual = subset["residual_nm"].to_numpy()
+        groups = np.unique(targets)
+        group_indices = {group: np.flatnonzero(targets == group) for group in groups}
+        rmse_draws = np.empty(n_bootstrap)
+        bias_draws = np.empty(n_bootstrap)
+        for draw in range(n_bootstrap):
+            sampled = rng.choice(groups, size=len(groups), replace=True)
+            indices = np.concatenate([group_indices[group] for group in sampled])
+            rmse_draws[draw] = np.sqrt(np.mean(np.square(residual[indices])))
+            bias_draws[draw] = residual[indices].mean()
+        rmse_low, rmse_high = percentile_interval(rmse_draws)
+        bias_low, bias_high = percentile_interval(bias_draws)
+        rows.append(
+            {
+                "size_bin": size_bin,
+                "n_spectra": len(subset),
+                "n_diameter_groups": len(groups),
+                "rmse_ci_low": rmse_low,
+                "rmse_ci_high": rmse_high,
+                "bias_ci_low": bias_low,
+                "bias_ci_high": bias_high,
+                "n_bootstrap": n_bootstrap,
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+def performance(out: Path, results: Path) -> None:
+    summary = pd.read_csv(results / "cv_summary.csv")
+    residuals = pd.read_csv(results / "residuals.csv")
+    names = list(LABELS)
+    data = summary[summary["view"].isin(names)].sort_values("rmse_nm").copy()
+    bootstrap = grouped_comparison_bootstrap(
+        residuals,
+        names,
+        reference="rb_envelope_summary_fusion",
+    )
+    bootstrap.to_csv(out / "fig1_group_bootstrap_intervals.csv", index=False)
+    data = data.merge(bootstrap, on="view", suffixes=("", "_bootstrap"))
     fig, axes = plt.subplots(
         1,
         2,
-        figsize=(7.2, 3.6),
+        figsize=(W_DOUBLE, 3.5),
         sharey=True,
-        gridspec_kw={"width_ratios": [1.15, 1]},
+        gridspec_kw={"width_ratios": [1.05, 1]},
     )
     y = np.arange(len(data))
-    color = SEQUENTIAL_COLORS[0]
-    axes[0].barh(y, data["rmse_nm"], color=color, height=0.68)
+    xerr = np.vstack(
+        [data["rmse_nm"] - data["rmse_ci_low"], data["rmse_ci_high"] - data["rmse_nm"]]
+    )
+    colors = [
+        SEQUENTIAL_COLORS[1] if view == "rb_envelope_summary_fusion" else SEQUENTIAL_COLORS[0]
+        for view in data["view"]
+    ]
+    # The reference view also gets a distinct marker (greyscale-safe).
+    markers = ["D" if view == "rb_envelope_summary_fusion" else "o" for view in data["view"]]
+    for i, color in enumerate(colors):
+        axes[0].errorbar(
+            data["rmse_nm"].iloc[i],
+            y[i],
+            xerr=xerr[:, i : i + 1],
+            fmt=markers[i],
+            color=color,
+            capsize=2.5,
+            markersize=4.5,
+            linewidth=1.0,
+        )
     axes[0].set_ylabel("Raman representation")
     axes[0].set_yticks(y, [LABELS[n] for n in data["view"]])
-    axes[0].set_xlabel("RMSE (nm)")
-    axes[0].set_title("(a) Prediction error")
-    axes[0].set_xlim(0, data["rmse_nm"].max() + 8)
+    axes[0].set_xlabel("Fixed grouped-CV RMSE (nm)")
+    panel_label(axes[0], "(a)")
+    axes[0].set_xlim(max(0.0, data["rmse_ci_low"].min() - 3), data["rmse_ci_high"].max() + 4)
     axes[0].invert_yaxis()
-    axes[1].barh(y, data["r2"], color=color, height=0.68)
-    axes[1].axvline(0, color="black", linewidth=0.7)
-    axes[1].set_xlabel("$R^2$")
-    axes[1].set_title("(b) Explained variance")
-    axes[1].set_xlim(data["r2"].min() - 0.04, data["r2"].max() + 0.04)
-    axes[1].tick_params(axis="y", left=False, labelleft=False)
-    for i, value in enumerate(data["rmse_nm"]):
-        axes[0].text(value + 0.8, i, f"{value:.1f}", va="center", fontsize=7)
-    for i, value in enumerate(data["r2"]):
-        axes[1].text(
-            value + (0.008 if value >= 0 else -0.008),
-            i,
-            f"{value:.2f}",
-            va="center",
-            ha="left" if value >= 0 else "right",
-            fontsize=7,
+    delta_err = np.vstack(
+        [data["delta_rmse_nm"] - data["delta_ci_low"], data["delta_ci_high"] - data["delta_rmse_nm"]]
+    )
+    for i, color in enumerate(colors):
+        axes[1].errorbar(
+            data["delta_rmse_nm"].iloc[i],
+            y[i],
+            xerr=delta_err[:, i : i + 1],
+            fmt=markers[i],
+            color=color,
+            capsize=2.5,
+            markersize=4.5,
+            linewidth=1.0,
         )
+    axes[1].axvline(0, color="black", linewidth=0.8, linestyle="--")
+    axes[1].set_xlabel("Paired $\\Delta$RMSE vs RB summary fusion (nm)")
+    panel_label(axes[1], "(b)")
+    axes[1].set_xlim(min(-2.5, data["delta_ci_low"].min() - 1), data["delta_ci_high"].max() + 2)
+    axes[1].tick_params(axis="y", left=False, labelleft=False)
     save(fig, out, "fig1_model_comparison")
 
 
@@ -104,134 +270,218 @@ def nested_uncertainty(out: Path, results: Path) -> None:
         "rb_measured_low": "RB low\nvector",
     }
     labels = [labels_by_view[view] for view in data["view"]]
-    x = np.arange(len(data))
-    y = data["rmse_nm"].to_numpy()
-    lo = y - data["rmse_ci_low"].to_numpy()
-    hi = data["rmse_ci_high"].to_numpy() - y
-    fig, ax = plt.subplots(figsize=(4.8, 3.2))
+    y = np.arange(len(data))
+    x = data["rmse_nm"].to_numpy()
+    lo = x - data["rmse_ci_low"].to_numpy()
+    hi = data["rmse_ci_high"].to_numpy() - x
+    fig, ax = plt.subplots(figsize=(W_ONE_HALF, 2.4))
     ax.errorbar(
         x,
         y,
-        yerr=[lo, hi],
+        xerr=np.vstack([lo, hi]),
         fmt="o",
         color=SEQUENTIAL_COLORS[0],
         capsize=4,
         linewidth=1.2,
     )
-    ax.set_xticks(x, labels)
-    ax.set_ylabel("Nested grouped-CV RMSE (nm)")
-    ax.set_title("Nested validation with group-bootstrap 95% intervals")
+    ax.set_yticks(y, labels)
+    ax.set_xlabel("Nested grouped-CV RMSE (nm)")
+    x_low = float(data["rmse_ci_low"].min()) - 4
+    x_high = float(data["rmse_ci_high"].max()) + 3
+    ax.set_xlim(max(0.0, x_low), x_high + 26)  # right margin holds the printed estimates
+    for yi, center, low, high in zip(
+        y, x, data["rmse_ci_low"], data["rmse_ci_high"]
+    ):
+        ax.text(x_high, yi, f"{center:.2f} [{low:.2f}, {high:.2f}]", va="center", fontsize=MIN_FONT_PT)
+    ax.invert_yaxis()
     save(fig, out, "fig2_nested_uncertainty")
 
 
 def masking(out: Path, results: Path) -> None:
     data = pd.read_csv(results / "spectral_masking.csv")
-    fig, ax = plt.subplots(figsize=(5.4, 3.2))
-    for (name, color) in zip(
-        ("raw_global", "rb_global"), SEQUENTIAL_COLORS[:2]
+    fig, ax = plt.subplots(figsize=(W_ONE_HALF, 3.1))
+    ax.axvspan(100, 800, color=SEQUENTIAL_COLORS[0], alpha=0.06, zorder=0)
+    ax.axvspan(800, 1850, color=SEQUENTIAL_COLORS[1], alpha=0.10, zorder=0)
+    for (name, color, marker) in zip(
+        ("raw_global", "rb_global"), (SEQUENTIAL_COLORS[0], SEQUENTIAL_COLORS[3]), ("o", "s")
     ):
         subset = data[data["view"] == name].sort_values("masked_low_cm-1")
-        center = (subset["masked_low_cm-1"] + subset["masked_high_cm-1"]) / 2
-        ax.plot(center, subset["rmse_nm"], "o-", label=name.replace("_", " ").upper(), color=color)
-    ax.set_xlabel("Center of masked interval (cm$^{-1}$)")
+        for _, row in subset.iterrows():
+            low = row["masked_low_cm-1"]
+            high = row["masked_high_cm-1"]
+            ax.hlines(row["rmse_nm"], low, high, color=color, linewidth=2.2, alpha=0.85)
+            ax.plot((low + high) / 2, row["rmse_nm"], marker, color=color, markersize=4)
+    ax.axvline(800, color="#555555", linewidth=0.8, linestyle=":")
+    ax.set_xlabel("Masked interval boundaries on original wavenumber axis (cm$^{-1}$)")
     ax.set_ylabel("Grouped-CV RMSE (nm)")
-    ax.set_title("Sensitivity to contiguous spectral masking")
-    ax.legend(frameon=False)
+    ax.set_xlim(100, 1850)
+    ax.set_xticks([100, 150, 250, 400, 600, 800, 1200, 1500, 1850])
+    ax.tick_params(axis="x", labelrotation=35, labelsize=MIN_FONT_PT)
+    for tick in ax.get_xticklabels():
+        tick.set_ha("right")
+    ax.grid(axis="x", color="#cccccc", linewidth=0.45, alpha=0.6)
+    ax.set_ylim(data["rmse_nm"].min() - 2, data["rmse_nm"].max() + 5)
+    ax.plot([], [], "o-", color=SEQUENTIAL_COLORS[0], linewidth=2.2, markersize=4, label="Raw global")
+    ax.plot([], [], "s-", color=SEQUENTIAL_COLORS[3], linewidth=2.2, markersize=4, label="RB global")
+    ax.legend(frameon=False, ncol=2, loc="upper right")
     save(fig, out, "fig3_spectral_masking")
 
 
 def size_errors(out: Path, results: Path) -> None:
     data = pd.read_csv(results / "error_by_size_bin.csv")
     data = data[data["view"] == "rb_envelope_summary_fusion"].copy()
-    fig, axes = plt.subplots(1, 2, figsize=(6.6, 3.1), sharex=True)
-    x = np.arange(len(data))
+    residuals = pd.read_csv(results / "residuals.csv")
+    residuals = residuals[residuals["view"] == "rb_envelope_summary_fusion"].copy()
+    interval = grouped_bin_bootstrap(residuals)
+    interval.to_csv(out / "fig4_size_bin_bootstrap_intervals.csv", index=False)
+    data = data.merge(interval, on="size_bin")
+    fig, axes = plt.subplots(1, 2, figsize=(W_DOUBLE, 3.2), sharey=True)
+    y = np.arange(len(data))
     labels = []
-    for value, n in zip(data["size_bin"], data["n"]):
-        labels.append(str(value).replace("_", "\n") + f"\n(n={n})")
+    for value, n_spectra, n_groups in zip(
+        data["size_bin"], data["n"], data["n_diameter_groups"]
+    ):
+        interval_label = str(value).replace("small_<300", "<300 nm")
+        interval_label = interval_label.replace("mid_300_380", "300–380 nm")
+        interval_label = interval_label.replace("large_380_430", "380–430 nm")
+        interval_label = interval_label.replace("very_large_>430", ">430 nm")
+        labels.append(f"{interval_label}  ({n_groups} groups; {n_spectra} spectra)")
 
-    axes[0].bar(x, data["rmse_nm"], color=SEQUENTIAL_COLORS[0], width=0.68)
-    axes[0].set_ylabel("RMSE (nm)")
-    axes[0].set_title("(a) Error magnitude")
-    axes[0].set_ylim(0, 95)
-    for i, value in enumerate(data["rmse_nm"]):
-        axes[0].text(i, value + 2, f"{value:.1f}", ha="center", fontsize=7)
+    axes[0].barh(y, data["rmse_nm"], color=SEQUENTIAL_COLORS[0], height=0.68)
+    axes[0].errorbar(
+        data["rmse_nm"],
+        y,
+        xerr=np.vstack(
+            [data["rmse_nm"] - data["rmse_ci_low"], data["rmse_ci_high"] - data["rmse_nm"]]
+        ),
+        fmt="none",
+        ecolor="#222222",
+        capsize=3,
+        linewidth=0.9,
+    )
+    axes[0].set_ylabel("DLS diameter interval")
+    panel_label(axes[0], "(a)")
+    axes[0].set_xlim(0, float(data["rmse_ci_high"].max()) + 16)
+    axes[0].set_xlabel("RMSE (nm)")
+    axes[0].set_yticks(y, labels)
+    for yi, value in zip(y, data["rmse_nm"]):
+        axes[0].text(
+            value - 3.5,
+            yi + 0.17,
+            f"{value:.1f}",
+            ha="right",
+            va="center",
+            color="white",
+            fontsize=MIN_FONT_PT,
+        )
 
-    axes[1].axhline(0, color="black", linewidth=0.8)
-    axes[1].plot(
-        x,
+    axes[1].axvline(0, color="black", linewidth=0.8)
+    axes[1].errorbar(
         data["bias_nm"],
-        "o-",
-        color=SEQUENTIAL_COLORS[1],
+        y,
+        xerr=np.vstack(
+            [data["bias_nm"] - data["bias_ci_low"], data["bias_ci_high"] - data["bias_nm"]]
+        ),
+        fmt="o-",
+        color=SEQUENTIAL_COLORS[3],
+        ecolor="#222222",
+        capsize=3,
         linewidth=1.2,
         markersize=5,
     )
-    axes[1].set_ylabel("Signed bias (nm)")
-    axes[1].set_title("(b) Directional bias")
-    axes[1].set_ylim(-95, 65)
-    for i, value in enumerate(data["bias_nm"]):
+    panel_label(axes[1], "(b)")
+    axes[1].set_xlabel("Signed bias (nm)")
+    axes[1].set_xlim(float(data["bias_ci_low"].min()) - 18, float(data["bias_ci_high"].max()) + 18)
+    axes[1].tick_params(axis="y", left=False, labelleft=False)
+    for i, (value, low, high) in enumerate(
+        zip(data["bias_nm"], data["bias_ci_low"], data["bias_ci_high"])
+    ):
         axes[1].text(
+            high + 3 if value >= 0 else low - 3,
             i,
-            value + (5 if value >= 0 else -8),
             f"{value:+.1f}",
-            ha="center",
-            va="bottom" if value >= 0 else "top",
-            fontsize=7,
+            ha="left" if value >= 0 else "right",
+            va="center",
+            fontsize=MIN_FONT_PT,
         )
-
-    for ax in axes:
-        ax.set_xticks(x, labels)
-        ax.set_xlabel("DLS diameter interval")
-        ax.spines["bottom"].set_position(("outward", 3))
-    fig.suptitle("Prediction error across particle-size intervals", y=1.02)
+    axes[0].invert_yaxis()
     save(fig, out, "fig4_size_interval_errors")
 
 
 def stable_bands(out: Path, results: Path) -> None:
     data = pd.read_csv(results / "stable_top_wavebands.csv")
     data = data.sort_values("wavenumber_cm-1")
-    fig, ax = plt.subplots(figsize=(7.2, 3.2))
+    profile = pd.read_csv(results / "raw_spectrum_profile.csv")
+    profile = profile[profile["wavenumber_cm-1"].between(100, 1850)]
+    fig, ax = plt.subplots(figsize=(W_DOUBLE, 3.4))
     wave = data["wavenumber_cm-1"].to_numpy()
     stability = data["n_preprocessing"].to_numpy()
-    color = SEQUENTIAL_COLORS[0]
-    ax.vlines(wave, 0, stability, color=color, alpha=0.32, linewidth=0.8)
+    spectrum_color = "#444444"
+    ax.fill_between(
+        profile["wavenumber_cm-1"],
+        profile["intensity_q25"],
+        profile["intensity_q75"],
+        color=spectrum_color,
+        alpha=0.16,
+        label="Raw-spectrum interquartile range",
+        linewidth=0,
+    )
+    ax.plot(
+        profile["wavenumber_cm-1"],
+        profile["intensity_median"],
+        color=spectrum_color,
+        linewidth=0.75,
+        label="Median raw spectrum",
+    )
+    band_color = SEQUENTIAL_COLORS[0]
+    rug_y = float(profile["intensity_q75"].max()) * 0.035
+    ax.vlines(wave, 0, rug_y, color=band_color, alpha=0.5, linewidth=0.8)
     ax.scatter(
         wave,
-        stability,
-        s=18 + 7 * stability,
-        color=color,
+        np.full_like(wave, rug_y),
+        s=10 + 9 * stability,
+        color=band_color,
         alpha=0.9,
         edgecolor="white",
         linewidth=0.45,
+        label="Candidate-bin stability",
         zorder=3,
     )
-    top = data.nlargest(8, "n_preprocessing").sort_values("wavenumber_cm-1")
-    for i, (_, row) in enumerate(top.iterrows()):
-        offset = 8 if i % 2 == 0 else -14
-        ax.annotate(
-            f"{row['wavenumber_cm-1']:.0f}",
-            (row["wavenumber_cm-1"], row["n_preprocessing"]),
-            xytext=(0, offset),
-            textcoords="offset points",
-            ha="center",
-            va="bottom" if offset > 0 else "top",
-            fontsize=7,
-            color=color,
+    count_handles = [
+        Line2D(
+            [],
+            [],
+            color=band_color,
+            marker="o",
+            linestyle="None",
+            markersize=np.sqrt(10 + 9 * count),
+            markeredgecolor="white",
+            label=f"{count}/4 preprocessing views",
         )
-    ax.set_xlabel("Candidate wavenumber (cm$^{-1}$)")
-    ax.set_ylabel("Stability count")
-    ax.set_title("Stable candidate wavebands across preprocessing views")
-    ax.set_xlim(max(0, wave.min() - 70), wave.max() + 70)
-    ax.set_ylim(0, max(stability) + 2.5)
-    ax.xaxis.set_major_locator(MaxNLocator(nbins=8))
+        for count in (1, 2, 3, 4)
+    ]
+    ax.set_xlabel("Wavenumber / spectral-bin center (cm$^{-1}$)")
+    ax.set_ylabel("Raw intensity (a.u.)")
+    ax.set_xlim(100, 1850)
+    ax.xaxis.set_major_locator(MaxNLocator(nbins=9))
     ax.xaxis.set_major_formatter(FormatStrFormatter("%.0f"))
+    handles, labels = ax.get_legend_handles_labels()
+    ax.legend(
+        handles + count_handles,
+        labels + [handle.get_label() for handle in count_handles],
+        frameon=False,
+        fontsize=MIN_FONT_PT,
+        loc="upper right",
+        ncol=2,
+    )
     save(fig, out, "fig5_stable_wavebands")
 
 
 def interpretation_framework(out: Path, results: Path) -> None:
     """Draw a non-quantitative framework separating findings from hypotheses."""
-    fig, ax = plt.subplots(figsize=(7.2, 4.0))
+    fig, ax = plt.subplots(figsize=(W_DOUBLE, 3.0))
     ax.set_xlim(0, 3)
-    ax.set_ylim(0, 1)
+    ax.set_ylim(0, 0.92)  # no in-figure title: the manuscript caption carries it
     ax.axis("off")
 
     columns = [
@@ -278,7 +528,7 @@ def interpretation_framework(out: Path, results: Path) -> None:
             alpha=0.11,
         )
         ax.add_patch(box)
-        ax.text(x + 0.44, 0.77, title, ha="center", va="center", fontsize=9, weight="bold")
+        ax.text(x + 0.44, 0.77, title, ha="center", va="center", fontsize=8, weight="bold")
         for i, item in enumerate(items):
             ax.text(
                 x + 0.44,
@@ -286,7 +536,7 @@ def interpretation_framework(out: Path, results: Path) -> None:
                 item,
                 ha="center",
                 va="center",
-                fontsize=7.2,
+                fontsize=MIN_FONT_PT,
                 linespacing=1.15,
             )
     for x in (0.95, 1.95):
@@ -302,29 +552,29 @@ def interpretation_framework(out: Path, results: Path) -> None:
         )
     ax.text(
         1.5,
-        0.97,
-        "Interpretation framework: association is not mechanism",
-        ha="center",
-        va="top",
-        fontsize=10,
-        weight="bold",
-    )
-    ax.text(
-        1.5,
         0.03,
         "Low-wavenumber region: 100-800 cm$^{-1}$  |  "
         "Fingerprint region: 800-1850 cm$^{-1}$",
         ha="center",
         va="bottom",
-        fontsize=7.5,
+        fontsize=MIN_FONT_PT,
         color="#555555",
     )
     save(fig, out, "fig6_interpretation_framework")
 
 
-def graphical_abstract(out: Path) -> None:
-    """Summarize the main grouped-validation result and its interpretation limits."""
-    fig, ax = plt.subplots(figsize=(5.0, 2.25))
+def graphical_abstract(out: Path, results: Path) -> None:
+    """Graphical abstract (2.5:1, 13 x 5.2 cm) driven by the computed results."""
+    import json
+
+    nested = pd.read_csv(results / "nested_grouped_bootstrap.csv")
+    row = nested[nested["view"] == "rb_envelope_summary_fusion"].iloc[0]
+    inventory = json.loads((results / "dataset_inventory.json").read_text(encoding="utf-8"))
+    info = inventory["raw_global"]
+    r2_spans_zero = row["r2_ci_low"] < 0.0 < row["r2_ci_high"]
+    r2_line = f"$R^2$ {row['r2']:.3f}" + ("; 95% CI spans zero" if r2_spans_zero else "")
+
+    fig, ax = plt.subplots(figsize=GA_SIZE_IN)
     ax.set_xlim(0, 3)
     ax.set_ylim(0, 1)
     ax.axis("off")
@@ -333,7 +583,7 @@ def graphical_abstract(out: Path) -> None:
             0.06,
             "Grouped Raman\ncomparison",
             [
-                "235 spectra; 45 sizes",
+                f"{info['rows']} spectra; {info['target_levels']} sizes",
                 "Diameter-grouped CV",
                 "Low-frequency views led",
             ],
@@ -343,11 +593,11 @@ def graphical_abstract(out: Path) -> None:
             1.06,
             "Predictive result",
             [
-                "Envelope summary fusion",
-                "Nested RMSE: 58.94 nm",
-                "$R^2$ 0.121; CI spans zero",
+                "Envelope-summary fusion",
+                f"Nested RMSE: {row['rmse_nm']:.2f} nm",
+                r2_line,
             ],
-            SEQUENTIAL_COLORS[2],
+            SEQUENTIAL_COLORS[1],
         ),
         (
             2.06,
@@ -357,37 +607,37 @@ def graphical_abstract(out: Path) -> None:
                 "Concentration controls",
                 "Independent batches, DLS",
             ],
-            SEQUENTIAL_COLORS[1],
+            SEQUENTIAL_COLORS[2],
         ),
     ]
     for x, title, items, color in columns:
         box = FancyBboxPatch(
-            (x, 0.16),
+            (x, 0.17),
             0.88,
-            0.68,
+            0.62,
             boxstyle="round,pad=0.02,rounding_size=0.03",
             linewidth=1.1,
             edgecolor=color,
             facecolor=color,
-            alpha=0.11,
+            alpha=0.13,
         )
         ax.add_patch(box)
-        ax.text(x + 0.44, 0.75, title, ha="center", va="center", fontsize=8.8, weight="bold")
+        ax.text(x + 0.44, 0.69, title, ha="center", va="center", fontsize=8, weight="bold")
         for i, item in enumerate(items):
             ax.text(
                 x + 0.44,
-                0.58 - i * 0.14,
+                0.50 - i * 0.14,
                 item,
                 ha="center",
                 va="center",
-                fontsize=7.4,
-                linespacing=1.12,
+                fontsize=MIN_FONT_PT,
+                linespacing=1.1,
             )
     for x in (0.95, 1.95):
         ax.add_patch(
             FancyArrowPatch(
-                (x, 0.5),
-                (x + 0.1, 0.5),
+                (x, 0.48),
+                (x + 0.1, 0.48),
                 arrowstyle="->",
                 mutation_scale=11,
                 linewidth=1.0,
@@ -396,28 +646,28 @@ def graphical_abstract(out: Path) -> None:
         )
     ax.text(
         1.5,
-        0.97,
+        0.98,
         "Microgel size association in Raman spectra",
         ha="center",
         va="top",
-        fontsize=9.5,
+        fontsize=8.5,
         weight="bold",
     )
     ax.text(
         1.5,
-        0.04,
+        0.05,
         "Exploratory analysis; independent experimental validation is needed",
         ha="center",
         va="bottom",
-        fontsize=7.2,
-        color="#555555",
+        fontsize=MIN_FONT_PT,
+        color="#444444",
     )
     save(fig, out, "fig0_graphical_abstract")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--results", type=Path, default=Path("microgel_raman_validation_results"))
+    parser.add_argument("--results", type=Path, default=Path("microgel_raman_results"))
     parser.add_argument("--out", type=Path, default=Path("microgel_raman_figures"))
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
@@ -428,7 +678,7 @@ def main() -> None:
     size_errors(args.out, args.results)
     stable_bands(args.out, args.results)
     interpretation_framework(args.out, args.results)
-    graphical_abstract(args.out)
+    graphical_abstract(args.out, args.results)
     print(f"Figures written to {args.out.resolve()}")
 
 
