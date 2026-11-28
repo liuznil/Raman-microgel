@@ -3,7 +3,7 @@ __pycache__/
 *.py[cod]
 
 # Local benchmark data and generated analysis outputs
-ramanbench/
+ramanbench/**/*.parquet
 microgel_raman_results/
 microgel_raman_envelope_results/
 
