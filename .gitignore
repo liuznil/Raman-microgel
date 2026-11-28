@@ -10,6 +10,8 @@ microgel_raman_validation_results/
 microgel_raman_figures/
 
 # LaTeX build artifacts and generated manuscript PDF
+microgel_raman_saa.tex
+microgel_raman_paper.md
 *.aux
 *.log
 *.out

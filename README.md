@@ -20,8 +20,6 @@ specific phonon, scattering, or collective-mode mechanism.
   nested validation, bootstrap intervals, Ridge/dummy baselines, permutation
   testing, masking, and importance stability.
 - `plot_microgel_raman_figures.py`: publication figure generation.
-- `microgel_raman_saa.tex`: Elsevier/Spectrochimica Acta Part A manuscript source.
-- `microgel_raman_paper.md`: supplementary research notes and analysis summary.
 - `requirements.txt`: Python dependencies used by the scripts.
 
 ## Data and execution
