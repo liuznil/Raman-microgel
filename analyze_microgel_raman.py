@@ -178,14 +178,35 @@ def permutation_test(
     n_permutations: int = 1000,
     random_state: int = 42,
 ) -> pd.DataFrame:
-    """Run grouped-CV target permutations; the same groups are retained."""
+    """Permute diameter labels between groups while keeping replicate labels intact."""
     rng = np.random.default_rng(random_state)
+    unique_groups = np.unique(groups)
+    group_targets = np.asarray([y[groups == group][0] for group in unique_groups])
+    for group, target in zip(unique_groups, group_targets):
+        if not np.all(y[groups == group] == target):
+            raise ValueError("Each validation group must contain one target value.")
     rows: list[dict[str, float]] = []
     for permutation in range(n_permutations):
-        shuffled = rng.permutation(y)
+        shuffled_group_targets = rng.permutation(group_targets)
+        target_by_group = dict(zip(unique_groups, shuffled_group_targets))
+        shuffled = np.asarray([target_by_group[group] for group in groups])
         result, _, _ = grouped_pls(x, shuffled, groups)
-        rows.append({"permutation": permutation, "rmse_nm": result["rmse_nm"], "r2": result["r2"]})
-    rows.append({"permutation": -1, "rmse_nm": observed_rmse, "r2": np.nan})
+        rows.append(
+            {
+                "permutation": permutation,
+                "permutation_unit": "diameter_group",
+                "rmse_nm": result["rmse_nm"],
+                "r2": result["r2"],
+            }
+        )
+    rows.append(
+        {
+            "permutation": -1,
+            "permutation_unit": "observed",
+            "rmse_nm": observed_rmse,
+            "r2": np.nan,
+        }
+    )
     return pd.DataFrame(rows)
 
 

@@ -98,7 +98,12 @@ def performance(out: Path, results: Path) -> None:
 
 def nested_uncertainty(out: Path, results: Path) -> None:
     data = pd.read_csv(results / "nested_grouped_bootstrap.csv")
-    labels = ["RB envelope\nfusion", "Raw envelope\nfusion", "RB low\nvector"]
+    labels_by_view = {
+        "rb_envelope_summary_fusion": "RB envelope\nfusion",
+        "raw_envelope_summary_fusion": "Raw envelope\nfusion",
+        "rb_measured_low": "RB low\nvector",
+    }
+    labels = [labels_by_view[view] for view in data["view"]]
     x = np.arange(len(data))
     y = data["rmse_nm"].to_numpy()
     lo = y - data["rmse_ci_low"].to_numpy()
@@ -317,6 +322,99 @@ def interpretation_framework(out: Path, results: Path) -> None:
     save(fig, out, "fig6_interpretation_framework")
 
 
+def graphical_abstract(out: Path) -> None:
+    """Summarize the main grouped-validation result and its interpretation limits."""
+    fig, ax = plt.subplots(figsize=(5.0, 2.25))
+    ax.set_xlim(0, 3)
+    ax.set_ylim(0, 1)
+    ax.axis("off")
+    columns = [
+        (
+            0.06,
+            "Grouped Raman\ncomparison",
+            [
+                "235 spectra; 45 sizes",
+                "Diameter-grouped CV",
+                "Low-frequency views led",
+            ],
+            SEQUENTIAL_COLORS[0],
+        ),
+        (
+            1.06,
+            "Predictive result",
+            [
+                "Envelope summary fusion",
+                "Nested RMSE: 58.94 nm",
+                "$R^2$ 0.121; CI spans zero",
+            ],
+            SEQUENTIAL_COLORS[2],
+        ),
+        (
+            2.06,
+            "Next experiments",
+            [
+                "Blank-solvent controls",
+                "Concentration controls",
+                "Independent batches, DLS",
+            ],
+            SEQUENTIAL_COLORS[1],
+        ),
+    ]
+    for x, title, items, color in columns:
+        box = FancyBboxPatch(
+            (x, 0.16),
+            0.88,
+            0.68,
+            boxstyle="round,pad=0.02,rounding_size=0.03",
+            linewidth=1.1,
+            edgecolor=color,
+            facecolor=color,
+            alpha=0.11,
+        )
+        ax.add_patch(box)
+        ax.text(x + 0.44, 0.75, title, ha="center", va="center", fontsize=8.8, weight="bold")
+        for i, item in enumerate(items):
+            ax.text(
+                x + 0.44,
+                0.58 - i * 0.14,
+                item,
+                ha="center",
+                va="center",
+                fontsize=7.4,
+                linespacing=1.12,
+            )
+    for x in (0.95, 1.95):
+        ax.add_patch(
+            FancyArrowPatch(
+                (x, 0.5),
+                (x + 0.1, 0.5),
+                arrowstyle="->",
+                mutation_scale=11,
+                linewidth=1.0,
+                color="#555555",
+            )
+        )
+    ax.text(
+        1.5,
+        0.97,
+        "Microgel size association in Raman spectra",
+        ha="center",
+        va="top",
+        fontsize=9.5,
+        weight="bold",
+    )
+    ax.text(
+        1.5,
+        0.04,
+        "Exploratory analysis; independent experimental validation is needed",
+        ha="center",
+        va="bottom",
+        fontsize=7.2,
+        color="#555555",
+    )
+    save(fig, out, "fig0_graphical_abstract")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--results", type=Path, default=Path("microgel_raman_validation_results"))
@@ -330,6 +428,7 @@ def main() -> None:
     size_errors(args.out, args.results)
     stable_bands(args.out, args.results)
     interpretation_framework(args.out, args.results)
+    graphical_abstract(args.out)
     print(f"Figures written to {args.out.resolve()}")
 
 

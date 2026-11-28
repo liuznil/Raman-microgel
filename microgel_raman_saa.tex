@@ -28,16 +28,17 @@ Wuhan University of Science and Technology, Wuhan 430065, China}
 University of Science and Technology, Shenzhen 518055, China}
 
 \begin{abstract}
-Particle-size regression from Raman spectra is complicated by the simultaneous variation of colloidal scattering, spectral background, and local polymer/solvent structure. We investigated whether these contributions could be separated computationally by comparing low-wavenumber and molecular-fingerprint representations under multiple preprocessing schemes. The dataset comprised 235 spectra measured at 45 distinct dynamic-light-scattering (DLS) diameters between 208 and 483~nm. To avoid replicate leakage, all validation splits were grouped by diameter. In addition to raw spectral vectors, we constructed compact envelope-summary features from 24 spectral bins, including mean intensity, variability, maximum intensity, envelope intensity, envelope area, and spectral centroid. A nested grouped cross-validation with inner selection of the number of partial least-squares components gave an RMSE of 58.94~nm and an $R^2$ of 0.121 for robust-scaled envelope-summary fusion. Relative to the 275~nm target span, this error is approximately 21\%, and the corresponding 95\% group-bootstrap interval for RMSE was 49.59--67.82~nm. A 1000-permutation target test placed the observed grouped-CV error below all permuted values (finite-resolution empirical $p=0.000999$). Nevertheless, the performance gain over the raw low-wavenumber view was modest, the bootstrap confidence interval for $R^2$ included zero, and the result should not be interpreted as an engineering-ready sizing model. Instead, it provides evidence of a statistically non-random association and a controlled comparison of spectral representations. For context, the source study reported substantially lower test error for nonlinear manifold-learning workflows under a different fixed 40/7 sample split \citep{Koronaki2024}; the protocols are not directly comparable. Masking contiguous spectral intervals reduced performance across both low-wavenumber and fingerprint regions, indicating broad spectral-shape dependence rather than evidence for a single isolated mode. Importance stability across preprocessing and spectral-representation domains identified candidate low-wavenumber and fingerprint-region clusters, but did not establish a causal phonon assignment. These results support a cautious interpretation in which low-frequency scattering/collective response carries useful association signal, while compact cross-region shape descriptors provide limited complementary information.
+Particle-size regression from Raman spectra is complicated by the simultaneous variation of colloidal scattering, spectral background, and local polymer/solvent structure. We compared low-wavenumber and molecular-fingerprint representations under multiple supplied preprocessing schemes. The benchmark comprised 235 spectra at 45 distinct dynamic-light-scattering (DLS) diameter levels between 208 and 483~nm; all validation splits kept replicates from each diameter together. Compact envelope-summary features were calculated in 24 spectral bins. Nested grouped cross-validation gave an RMSE of 58.94~nm and an $R^2$ of 0.121 for the rubber-band-baseline (RB) envelope-summary fusion. Relative to the 275~nm target span, this error is approximately 21\%; the 95\% group-bootstrap interval for RMSE was 49.59--67.82~nm. In an exploratory, unadjusted test that permuted diameter labels between groups, the observed fixed-component grouped-CV error was below all 1000 permuted errors (finite-resolution empirical $p=0.000999$). Because this representation was selected after comparing multiple views, the permutation result is conditional on that selection and is not a selection-adjusted significance test. The modest performance difference, an $R^2$ bootstrap interval that includes zero, and the selection uncertainty preclude an engineering-ready sizing claim. The analysis provides a structured comparison of spectral representations and candidate regions for follow-up. For context, the source study reported lower test error for nonlinear manifold-learning workflows under a different sample-level split \citep{Koronaki2024}; the protocols are not directly comparable. Masking results indicate broad spectral-shape dependence rather than evidence for one isolated mode. Candidate regions recurred across preprocessing views, but this does not establish a causal phonon assignment.
 \end{abstract}
 
 \begin{graphicalabstract}
-% Replace with a final graphical abstract before submission.
+\centering
+\includegraphics[width=\textwidth]{microgel_raman_figures/fig0_graphical_abstract.pdf}
 \end{graphicalabstract}
 
 \begin{highlights}
 \item Diameter-grouped validation re-evaluated particle-size association across Raman regions.
-\item Compact envelope-summary descriptors outperformed direct high-dimensional representations.
+\item Compact envelope summaries gave the lowest fixed grouped-CV error.
 \item Candidate regions were identified as relatively stable across preprocessing views.
 \item Nested validation and target permutation testing constrained optimistic interpretation.
 \item The results generate, but do not experimentally verify, a low-frequency hypothesis.
@@ -63,7 +64,7 @@ vibrations and low-frequency/background responses associated with scattering geo
 collective structure, and solvent organization.
 
 Spectral preprocessing is therefore not a neutral operation. Standard normal variate
-(SNV), multiplicative normalization, baseline correction, and derivatives can suppress
+(SNV), min--max normalization, baseline correction, and derivatives can suppress
 undesired multiplicative and additive effects, but they can also attenuate a
 particle-size-correlated response. The broader chemometric literature has repeatedly
 shown that preprocessing choices can change latent-variable complexity and calibration
@@ -124,10 +125,12 @@ manifold-learning claim; instead, it uses the released benchmark to ask whether
 low-wavenumber, fingerprint, preprocessing, and compact shape representations
 change the interpretability of the regression problem.
 
-The supplied benchmark contains 14 parquet datasets representing raw, SNV, MM, LF,
-and RB variants of fingerprint and global spectra. All files contain 235 rows and the
-same target, DLS diameter (nm). The target contains 45 distinct diameter levels,
-mostly with five repeated spectra per level, and ranges from 208 to 483~nm. The
+The supplied benchmark contains 14 parquet datasets spanning raw spectra, linear-fit
+(LF) and rubber-band (RB) baseline treatments, and combinations with standard normal
+variate (SNV) or min--max (MM) scaling, for fingerprint and global spectral ranges.
+All files contain 235 rows and the same target, DLS diameter (nm). The benchmark has
+45 distinct recorded diameter levels, mostly with five repeated spectra per level,
+and ranges from 208 to 483~nm. The
 global files span approximately 100--3425~\si{\per\centi\meter}{}; the supplied
 fingerprint files span approximately 800--1850~\si{\per\centi\meter}{}. Consequently,
 the low-wavenumber view was extracted from the global files rather than inferred from
@@ -169,13 +172,19 @@ observations can make ordinary random cross-validation optimistic
 
 For the nested analysis, an outer five-fold GroupKFold estimated performance and an
 inner four-fold GroupKFold selected the number of PLS components from
-\(\{2,4,6,8,12\}\). A group bootstrap resampled the 45 diameter groups with
-replacement around the held-out nested predictions and provided percentile intervals.
+\(\{2,4,6,8,12\}\), following the separation of model selection and performance
+assessment in nested cross-validation \citep{Stone1974}. A group bootstrap resampled
+the 45 diameter groups with replacement around the held-out nested predictions and
+provided percentile intervals \citep{Efron1987}.
 
 \subsection{Target permutation and spectral masking}
 
-For the target permutation test, the target vector was randomly permuted 200 times
-while retaining the grouping structure. The empirical lower-tail RMSE probability was
+For the exploratory target permutation test, the 45 distinct diameter labels were
+permuted between groups and mapped back to every spectrum in each group. This
+preserved the within-diameter replicate structure. The test used the selected
+RB envelope-summary fusion view and the fixed-component grouped-CV protocol; its
+empirical probability is unadjusted for the preceding comparison of multiple views
+and is therefore conditional on representation selection. The empirical lower-tail RMSE probability was
 computed as
 \[
 p_{\mathrm{emp}} =
@@ -291,13 +300,13 @@ reflect resampling of particle-size groups around held-out predictions.}
 
 \subsection{Permutation and masking analyses}
 
-The 1000 target permutations produced a null RMSE median of 73.82~nm and a 95th
-percentile of 80.42~nm. The observed fixed-component RMSE of 58.04~nm was below
-all 1000 permuted values, giving the finite-resolution empirical value
-\(p_{\mathrm{emp}}=(0+1)/(1000+1)=0.000999\). This test asks whether the
-observed error is unusually low relative to target-shuffling under the current
-grouped-CV and fixed-component protocol; it is not a test of an independent-sample
-population null hypothesis.
+The 1000 group-level target permutations produced a null RMSE median of 76.94~nm
+and a 95th percentile of 84.37~nm. The observed fixed-component RMSE of 58.04~nm
+was below all 1000 permuted values, giving the finite-resolution empirical value
+\(p_{\mathrm{emp}}=(0+1)/(1000+1)=0.000999\). This is an exploratory,
+unadjusted result conditional on the selected representation and fixed-component
+grouped-CV protocol; it does not account for comparing multiple spectral views and
+is not a population-level significance test.
 
 Masking any contiguous region degraded the global-vector models. For RB global,
 masking 100--150~\si{\per\centi\meter}{} increased RMSE to 81.02~nm, while masking
@@ -346,8 +355,8 @@ the eight most stable candidates.}
 \section{Discussion}
 \label{sec:discussion}
 
-The results are consistent with a substantial contribution from low-frequency
-scattering or collective spectral response. The low-wavenumber view outperformed the
+The results indicate predictive information in low-frequency views, potentially
+associated with scattering or collective spectral response. The low-wavenumber view outperformed the
 direct fingerprint and global vectors, and broad masking experiments showed that
 performance depended on distributed spectral shape. The modest improvement from
 envelope-summary fusion suggests that a low-dimensional description of broad shape
@@ -422,8 +431,11 @@ their fixed sample-level split and nonlinear objective answer a prediction-orien
 question, whereas the present grouped analysis intentionally stresses leakage
 control, interpretable spectral views, and feature-stability comparisons. With an
 RMSE of 58.94~nm over a 275~nm target span and an \(R^2\) interval crossing zero,
-the present regression should therefore be described as a non-random association
-signal and representation-level evidence, not as a validated engineering predictor.
+the present regression should therefore be described as modest representation-level
+predictive evidence, not as a validated engineering predictor. The group-level
+permutation result is exploratory and unadjusted for the selection of this view from
+the broader representation comparison, so it does not independently establish
+statistical significance.
 
 The sign change in the interval bias is also consistent with a regression-to-the-
 center effect: the model overpredicts the smallest diameters and underpredicts the
@@ -437,9 +449,8 @@ motivate targeted controls rather than be assigned to a single scattering law.
 
 Accordingly, the present work should not be read as experimental confirmation that a
 particular low-frequency feature is a phonon mode driving particle size. It provides
-a reproducible computational comparison, a statistically non-random regression
-signal under grouped resampling, and candidate bands for subsequent Raman
-experiments. Future work should test these candidates with blank-medium controls,
+a reproducible computational comparison, an exploratory conditional permutation
+result, and candidate bands for subsequent Raman experiments. Future work should test these candidates with blank-medium controls,
 controlled concentration and acquisition settings, and independent preparation
 batches.
 
@@ -449,12 +460,13 @@ Low-wavenumber Raman representations carried more particle-size regression signa
 than direct fingerprint or global spectral vectors in the available microgel
 benchmark. A compact envelope-summary fusion produced a small but measurable
 improvement in fixed grouped-CV evaluation, while nested validation showed that the
-advantage remains uncertain. Target permutation testing rejected a fully random
-association under the present resampling scheme, and importance stability identified
+advantage remains uncertain. An exploratory group-level permutation test found a
+lower error than its unadjusted null for the selected representation, while
+importance stability identified
 candidate clusters spanning low-frequency and fingerprint regions. Given the
 approximately 21\% RMSE-to-range ratio and the \(R^2\) interval crossing zero, these
-results should be interpreted as a statistically non-random association and an
-interpretable representation comparison, rather than as an engineering-ready
+results should be interpreted as preliminary representation-level predictive
+evidence, rather than as an engineering-ready
 particle-size predictor. The analysis generates a testable physical hypothesis; it
 does not replace independent experimental validation or prove a phonon-specific
 mechanism.
@@ -553,12 +565,6 @@ Estimation of biological variance in coherent Raman microscopy data of two cell 
 Analyst 149 (2024) 4395--4406.
 \href{https://doi.org/10.1039/D4AN00648H}{doi:10.1039/D4AN00648H}.
 
-\bibitem[Witjes et~al.(2000)]{Witjes2000}
-H. Witjes, M. van den Brink, W.J. Melssen, L.M.C. Buydens,
-Automatic correction of peak shifts in Raman spectra before PLS regression,
-Chemom. Intell. Lab. Syst. 52 (2000) 105--116.
-\href{https://doi.org/10.1016/S0169-7439(00)00085-X}{doi:10.1016/S0169-7439(00)00085-X}.
-
 \bibitem[Pavurala et~al.(2025)]{Pavurala2025}
 N. Pavurala, C.N. Madhavarao, J. Lee, J. Das, M. Ashraf, T. O'Connor,
 Cell culture media and Raman spectra preprocessing procedures impact glucose chemometrics,
@@ -571,12 +577,6 @@ Partial least squares projections to latent structures (PLS) in chemistry,
 in: H. Abdi (Ed.), Encyclopedia of Biostatistics, Wiley, 2002.
 \href{https://doi.org/10.1002/0470845015.cpa012}{doi:10.1002/0470845015.cpa012}.
 
-\bibitem[Saavedra~Isusi et~al.(2019)]{Saavedra2019}
-G.I. Saavedra Isusi, H.P. Karbstein, U.S. van der Schaaf,
-Microgel particle formation: Influence of mechanical properties of pectin-based gels on microgel particle size distribution,
-Food Hydrocolloids 94 (2019) 105--113.
-\href{https://doi.org/10.1016/j.foodhyd.2019.02.053}{doi:10.1016/j.foodhyd.2019.02.053}.
-
 \bibitem[Stone(1974)]{Stone1974}
 M. Stone,
 Cross-validatory choice and assessment of statistical predictions,
@@ -587,17 +587,6 @@ B. Efron,
 Better bootstrap confidence intervals,
 J. Am. Stat. Assoc. 82 (1987) 171--185.
 \href{https://doi.org/10.1080/01621459.1987.10478410}{doi:10.1080/01621459.1987.10478410}.
-
-\bibitem[Breiman(2001)]{Breiman2001}
-L. Breiman,
-Random forests,
-Mach. Learn. 45 (2001) 5--32.
-\href{https://doi.org/10.1023/A:1010933404324}{doi:10.1023/A:1010933404324}.
-
-\bibitem[Lundberg and Lee(2017)]{Lundberg2017}
-S.M. Lundberg, S.-I. Lee,
-A unified approach to interpreting model predictions,
-Adv. Neural Inf. Process. Syst. 30 (2017).
 
 \end{thebibliography}
 
