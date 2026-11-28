@@ -21,6 +21,8 @@ specific phonon, scattering, or collective-mode mechanism.
   testing, masking, and importance stability.
 - `plot_microgel_raman_figures.py`: publication figure generation.
 - `requirements.txt`: Python dependencies used by the scripts.
+- `microgel_raman_validation_results/`: generated CSV and JSON analysis results.
+- `microgel_raman_figures/`: generated PDF and PNG publication figures.
 
 ## Data and execution
 
@@ -35,7 +37,7 @@ python plot_microgel_raman_figures.py --results microgel_raman_validation_result
 
 The scripts write validation tables and figures to the selected output
 directories. Do not commit raw data, credentials, virtual environments, or
-LaTeX build artifacts.
+LaTeX build artifacts or manuscript source files.
 
 ## Data provenance
 

@@ -1,0 +1,128 @@
+{
+  "lf_fingerprint": {
+    "rows": 235,
+    "features": 3500,
+    "wavenumber_min": 800.1,
+    "wavenumber_max": 1849.8001,
+    "target_min_nm": 208.0,
+    "target_max_nm": 483.0,
+    "target_levels": 45
+  },
+  "lf_global": {
+    "rows": 235,
+    "features": 11084,
+    "wavenumber_min": 99.9,
+    "wavenumber_max": 3424.8001,
+    "target_min_nm": 208.0,
+    "target_max_nm": 483.0,
+    "target_levels": 45
+  },
+  "mm_lf_fingerprint": {
+    "rows": 235,
+    "features": 3166,
+    "wavenumber_min": 850.2,
+    "wavenumber_max": 1799.7001,
+    "target_min_nm": 208.0,
+    "target_max_nm": 483.0,
+    "target_levels": 45
+  },
+  "mm_lf_global": {
+    "rows": 235,
+    "features": 11084,
+    "wavenumber_min": 99.9,
+    "wavenumber_max": 3424.8001,
+    "target_min_nm": 208.0,
+    "target_max_nm": 483.0,
+    "target_levels": 45
+  },
+  "mm_rb_fingerprint": {
+    "rows": 235,
+    "features": 3500,
+    "wavenumber_min": 800.1,
+    "wavenumber_max": 1849.8001,
+    "target_min_nm": 208.0,
+    "target_max_nm": 483.0,
+    "target_levels": 45
+  },
+  "mm_rb_global": {
+    "rows": 235,
+    "features": 11084,
+    "wavenumber_min": 99.9,
+    "wavenumber_max": 3424.8001,
+    "target_min_nm": 208.0,
+    "target_max_nm": 483.0,
+    "target_levels": 45
+  },
+  "raw_fingerprint": {
+    "rows": 235,
+    "features": 3500,
+    "wavenumber_min": 800.1,
+    "wavenumber_max": 1849.8001,
+    "target_min_nm": 208.0,
+    "target_max_nm": 483.0,
+    "target_levels": 45
+  },
+  "raw_global": {
+    "rows": 235,
+    "features": 11084,
+    "wavenumber_min": 99.9,
+    "wavenumber_max": 3424.8001,
+    "target_min_nm": 208.0,
+    "target_max_nm": 483.0,
+    "target_levels": 45
+  },
+  "rb_fingerprint": {
+    "rows": 235,
+    "features": 3500,
+    "wavenumber_min": 800.1,
+    "wavenumber_max": 1849.8001,
+    "target_min_nm": 208.0,
+    "target_max_nm": 483.0,
+    "target_levels": 45
+  },
+  "rb_global": {
+    "rows": 235,
+    "features": 11084,
+    "wavenumber_min": 99.9,
+    "wavenumber_max": 3424.8001,
+    "target_min_nm": 208.0,
+    "target_max_nm": 483.0,
+    "target_levels": 45
+  },
+  "snv_lf_fingerprint": {
+    "rows": 235,
+    "features": 3500,
+    "wavenumber_min": 800.1,
+    "wavenumber_max": 1849.8001,
+    "target_min_nm": 208.0,
+    "target_max_nm": 483.0,
+    "target_levels": 45
+  },
+  "snv_lf_global": {
+    "rows": 235,
+    "features": 11084,
+    "wavenumber_min": 99.9,
+    "wavenumber_max": 3424.8001,
+    "target_min_nm": 208.0,
+    "target_max_nm": 483.0,
+    "target_levels": 45
+  },
+  "snv_rb_fingerprint": {
+    "rows": 235,
+    "features": 3500,
+    "wavenumber_min": 800.1,
+    "wavenumber_max": 1849.8001,
+    "target_min_nm": 208.0,
+    "target_max_nm": 483.0,
+    "target_levels": 45
+  },
+  "snv_rb_global": {
+    "rows": 235,
+    "features": 11084,
+    "wavenumber_min": 99.9,
+    "wavenumber_max": 3424.8001,
+    "target_min_nm": 208.0,
+    "target_max_nm": 483.0,
+    "target_levels": 45
+  }
+}

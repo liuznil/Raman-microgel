@@ -6,8 +6,6 @@ __pycache__/
 ramanbench/
 microgel_raman_results/
 microgel_raman_envelope_results/
-microgel_raman_validation_results/
-microgel_raman_figures/
 
 # LaTeX build artifacts and generated manuscript PDF
 microgel_raman_saa.tex
