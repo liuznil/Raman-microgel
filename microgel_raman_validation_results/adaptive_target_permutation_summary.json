@@ -1,9 +1,9 @@
 {
   "view": "rb_contiguous_envelope_summary_adaptive",
-  "observed_rmse_nm": 54.52775421216468,
+  "observed_rmse_nm": 57.247829004426606,
   "n_permutations": 1000,
-  "null_median_rmse_nm": 70.07063151964776,
-  "null_p95_rmse_nm": 75.00928827905942,
+  "null_median_rmse_nm": 68.94688246277028,
+  "null_p95_rmse_nm": 73.31872629363039,
   "empirical_p_lower_tail": 0.000999000999000999,
   "note": "Conditional on the observed outer-fold cutoff and component selections; exploratory and unadjusted for representation-family selection."
 }

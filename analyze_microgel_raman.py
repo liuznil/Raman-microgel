@@ -24,7 +24,7 @@ from sklearn.cross_decomposition import PLSRegression
 from sklearn.inspection import permutation_importance
 from sklearn.linear_model import Ridge
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
-from sklearn.model_selection import GroupKFold, KFold
+from sklearn.model_selection import KFold
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
@@ -47,8 +47,41 @@ ENVELOPE_WINDOW = 31
 N_BOOTSTRAP = 1000
 IMPORTANCE_REPEATS = 3
 TOP_FRACTION = 0.2
-ADAPTIVE_CUTOFFS = (600, 700, 800, 1000, 1200, 1400, 1500, 1600, 1800, 1850)
+ADAPTIVE_CUTOFFS = (800, 1000, 1200, 1400, 1600, 1800, 1850)
 N_REPEATED_GROUPED = 20
+FOLD_MANIFEST_PATH = Path(__file__).resolve().parent / "cv_fold_manifest.json"
+ACTIVE_FOLD_MAP: dict[float, int] | None = None
+
+
+def load_fold_manifest(path: Path) -> dict[float, int]:
+    """读取固定的外层分组映射。"""
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if payload.get("outer_folds") != N_OUTER_FOLDS:
+        raise ValueError(f"Fold manifest must define {N_OUTER_FOLDS} outer folds.")
+    return {float(group): int(fold) for group, fold in payload["group_to_fold"].items()}
+
+
+def grouped_splits(groups: np.ndarray, n_splits: int) -> list[tuple[np.ndarray, np.ndarray]]:
+    """按固定映射或排序后的分组生成交叉验证划分。"""
+    unique = np.unique(groups)
+    if n_splits == N_OUTER_FOLDS and ACTIVE_FOLD_MAP is not None:
+        missing = [float(group) for group in unique if float(group) not in ACTIVE_FOLD_MAP]
+        if missing:
+            raise ValueError(f"Fold manifest lacks groups: {missing}")
+        fold_ids = np.asarray([ACTIVE_FOLD_MAP[float(group)] for group in groups])
+    else:
+        fold_by_group = {
+            float(group): index % n_splits
+            for index, group in enumerate(np.sort(unique))
+        }
+        fold_ids = np.asarray([fold_by_group[float(group)] for group in groups])
+    return [
+        (
+            np.flatnonzero(fold_ids != fold),
+            np.flatnonzero(fold_ids == fold),
+        )
+        for fold in sorted(np.unique(fold_ids))
+    ]
 
 
 def _trapezoid(y: np.ndarray, x: np.ndarray, axis: int = -1) -> np.ndarray:
@@ -90,10 +123,10 @@ def grouped_pls(
 ) -> tuple[dict[str, float], pd.DataFrame, np.ndarray]:
     """分组交叉验证拟合 PLS。"""
     n_splits = min(N_OUTER_FOLDS, len(np.unique(groups)))
-    cv = GroupKFold(n_splits=n_splits)
+    splits = grouped_splits(groups, n_splits)
     prediction = np.full(y.shape, np.nan, dtype=float)
     fold_rows: list[dict[str, float]] = []
-    for fold, (train, test) in enumerate(cv.split(x, y, groups), start=1):
+    for fold, (train, test) in enumerate(splits, start=1):
         components = min(n_components, x.shape[1], len(train) - 1)
         model = make_pipeline(
             StandardScaler(with_mean=True, with_std=True),
@@ -112,7 +145,7 @@ def grouped_pls(
         labels=["small_<300", "mid_300_380", "large_380_430", "very_large_>430"],
     )
     residuals["fold"] = np.nan
-    for fold, (_, test) in enumerate(cv.split(x, y, groups), start=1):
+    for fold, (_, test) in enumerate(splits, start=1):
         residuals.loc[test, "fold"] = fold
     residuals.attrs["fold_metrics"] = fold_rows
     return result, residuals, prediction
@@ -145,9 +178,9 @@ def grouped_estimator_cv(
 ) -> tuple[dict[str, float], np.ndarray]:
     """按相同分组划分评估标准化模型。"""
     n_splits = min(N_OUTER_FOLDS, len(np.unique(groups)))
-    cv = GroupKFold(n_splits=n_splits)
+    splits = grouped_splits(groups, n_splits)
     prediction = np.full(y.shape, np.nan, dtype=float)
-    for train, test in cv.split(x, y, groups):
+    for train, test in splits:
         model = make_pipeline(StandardScaler(), estimator)
         model.fit(x[train], y[train])
         prediction[test] = model.predict(x[test]).ravel()
@@ -162,14 +195,16 @@ def nested_grouped_pls(
 ) -> tuple[dict[str, float], np.ndarray, list[int]]:
     """嵌套分组交叉验证选择成分数并评估性能。"""
     unique_groups = np.unique(groups)
-    outer = GroupKFold(n_splits=min(N_OUTER_FOLDS, len(unique_groups)))
+    outer_splits = grouped_splits(groups, min(N_OUTER_FOLDS, len(unique_groups)))
     prediction = np.full(y.shape, np.nan, dtype=float)
     chosen: list[int] = []
-    for train, test in outer.split(x, y, groups):
+    for train, test in outer_splits:
         inner_groups = groups[train]
-        inner = GroupKFold(n_splits=min(N_INNER_FOLDS, len(np.unique(inner_groups))))
+        inner_splits = grouped_splits(
+            inner_groups, min(N_INNER_FOLDS, len(np.unique(inner_groups)))
+        )
         scores: dict[int, list[float]] = {c: [] for c in component_grid}
-        for inner_train_rel, inner_val_rel in inner.split(x[train], y[train], inner_groups):
+        for inner_train_rel, inner_val_rel in inner_splits:
             inner_train = train[inner_train_rel]
             inner_val = train[inner_val_rel]
             for requested in component_grid:
@@ -202,24 +237,26 @@ def nested_adaptive_contiguous_summary(
     component_grid: tuple[int, ...] = COMPONENT_GRID,
 ) -> tuple[dict[str, float], np.ndarray, pd.DataFrame]:
     """在分组交叉验证中选择连续区间上限和 PLS 成分数。"""
-    features = {
-        cutoff: envelope_summary_view(x, wavenumbers, (100.0, float(cutoff)))[1]
-        for cutoff in cutoffs
-    }
-    outer = GroupKFold(n_splits=min(N_OUTER_FOLDS, len(np.unique(groups))))
+    features = {}
+    for cutoff in cutoffs:
+        summary = envelope_summary_view(
+            x, wavenumbers, (100.0, float(cutoff))
+        )[1]
+        features[cutoff] = summary
+    outer_splits = grouped_splits(groups, min(N_OUTER_FOLDS, len(np.unique(groups))))
     prediction = np.full(y.shape, np.nan, dtype=float)
     selection_rows: list[dict[str, float | int]] = []
-    for fold, (train, test) in enumerate(outer.split(x, y, groups), start=1):
+    for fold, (train, test) in enumerate(outer_splits, start=1):
         inner_groups = groups[train]
-        inner = GroupKFold(n_splits=min(N_INNER_FOLDS, len(np.unique(inner_groups))))
+        inner_splits = grouped_splits(
+            inner_groups, min(N_INNER_FOLDS, len(np.unique(inner_groups)))
+        )
         scores: dict[tuple[int, int], list[float]] = {
             (cutoff, requested): []
             for cutoff in cutoffs
             for requested in component_grid
         }
-        for inner_train_rel, inner_val_rel in inner.split(
-            x[train], y[train], inner_groups
-        ):
+        for inner_train_rel, inner_val_rel in inner_splits:
             inner_train = train[inner_train_rel]
             inner_val = train[inner_val_rel]
             for cutoff in cutoffs:
@@ -239,8 +276,17 @@ def nested_adaptive_contiguous_summary(
                     scores[(cutoff, requested)].append(
                         np.sqrt(mean_squared_error(y[inner_val], pred))
                     )
+        best_pair = min(scores, key=lambda pair: np.mean(scores[pair]))
+        best_scores = np.asarray(scores[best_pair], dtype=float)
+        best_mean = float(best_scores.mean())
+        best_se = float(best_scores.std(ddof=1) / np.sqrt(len(best_scores)))
+        eligible = [
+            pair
+            for pair, values in scores.items()
+            if np.mean(values) <= best_mean + best_se
+        ]
         selected_cutoff, selected_components = min(
-            scores, key=lambda pair: np.mean(scores[pair])
+            eligible, key=lambda pair: (pair[0], pair[1])
         )
         feature_matrix = features[selected_cutoff]
         components = min(selected_components, feature_matrix.shape[1], len(train) - 1)
@@ -256,6 +302,11 @@ def nested_adaptive_contiguous_summary(
                 "selected_cutoff_cm-1": selected_cutoff,
                 "selected_components": selected_components,
                 "inner_rmse": float(np.mean(scores[(selected_cutoff, selected_components)])),
+                "inner_rmse_se": float(
+                    np.std(scores[(selected_cutoff, selected_components)], ddof=1)
+                    / np.sqrt(len(scores[(selected_cutoff, selected_components)]))
+                ),
+                "selection_rule": "minimum cutoff within 1-SE of best inner RMSE",
             }
         )
     return metrics(y, prediction), prediction, pd.DataFrame(selection_rows)
@@ -265,9 +316,9 @@ def nested_dummy(
     y: np.ndarray, groups: np.ndarray
 ) -> tuple[dict[str, float], np.ndarray]:
     """用外层训练均值作为基线。"""
-    outer = GroupKFold(n_splits=min(N_OUTER_FOLDS, len(np.unique(groups))))
+    outer_splits = grouped_splits(groups, min(N_OUTER_FOLDS, len(np.unique(groups))))
     prediction = np.full(y.shape, np.nan, dtype=float)
-    for train, test in outer.split(y, y, groups):
+    for train, test in outer_splits:
         prediction[test] = float(np.mean(y[train]))
     return metrics(y, prediction), prediction
 
@@ -403,8 +454,7 @@ def adaptive_conditional_permutation_test(
         cutoff: envelope_summary_view(x, wavenumbers, (100.0, float(cutoff)))[1]
         for cutoff in ADAPTIVE_CUTOFFS
     }
-    outer = GroupKFold(n_splits=min(N_OUTER_FOLDS, len(np.unique(groups))))
-    fold_splits = list(outer.split(x, y, groups))
+    fold_splits = grouped_splits(groups, min(N_OUTER_FOLDS, len(np.unique(groups))))
     rng = np.random.default_rng(random_state)
     unique_groups = np.unique(groups)
     group_targets = np.asarray([y[groups == group][0] for group in unique_groups])
@@ -598,9 +648,9 @@ def fit_feature_profile(
     x: np.ndarray, y: np.ndarray, groups: np.ndarray, wavenumbers: np.ndarray, out: Path
 ) -> None:
     """拟合全数据 PLS，并计算留出集置换重要性。"""
-    cv = GroupKFold(n_splits=N_OUTER_FOLDS)
+    splits = grouped_splits(groups, N_OUTER_FOLDS)
     importance = np.zeros(x.shape[1], dtype=float)
-    for train, test in cv.split(x, y, groups):
+    for train, test in splits:
         model = make_pipeline(
             StandardScaler(),
             PLSRegression(
@@ -620,7 +670,9 @@ def fit_feature_profile(
     )
 
 
-def write_provenance(out: Path, n_permutations: int, data_root: Path) -> None:
+def write_provenance(
+    out: Path, n_permutations: int, data_root: Path, fold_manifest: Path
+) -> None:
     """记录包版本和分析参数。"""
     packages = ("numpy", "pandas", "scipy", "scikit-learn", "pyarrow")
     versions = {}
@@ -635,11 +687,13 @@ def write_provenance(out: Path, n_permutations: int, data_root: Path) -> None:
         "data_root": str(data_root),
         "seed": SEED,
         "outer_folds": N_OUTER_FOLDS,
+        "fold_manifest": str(fold_manifest),
         "random_cv": "KFold(shuffle=True, random_state=42)",
         "inner_folds": N_INNER_FOLDS,
         "fixed_pls_components": FIXED_COMPONENTS,
         "nested_component_grid": list(COMPONENT_GRID),
         "adaptive_contiguous_cutoffs_cm-1": list(ADAPTIVE_CUTOFFS),
+        "adaptive_selection_rule": "minimum cutoff within 1-SE of best inner RMSE",
         "adaptive_contiguous_bins": N_BINS,
         "repeated_grouped_repeats": N_REPEATED_GROUPED,
         "n_bins": N_BINS,
@@ -657,6 +711,7 @@ def write_provenance(out: Path, n_permutations: int, data_root: Path) -> None:
 
 
 def main() -> None:
+    global ACTIVE_FOLD_MAP
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument(
         "--data-root",
@@ -666,9 +721,16 @@ def main() -> None:
     )
     parser.add_argument("--out", type=Path, default=Path("microgel_raman_results"))
     parser.add_argument("--n-permutations", type=int, default=1000)
+    parser.add_argument(
+        "--fold-manifest",
+        type=Path,
+        default=FOLD_MANIFEST_PATH,
+        help="固定外层分组映射；默认使用提交版 manifest。",
+    )
     args = parser.parse_args()
+    ACTIVE_FOLD_MAP = load_fold_manifest(args.fold_manifest)
     args.out.mkdir(parents=True, exist_ok=True)
-    write_provenance(args.out, args.n_permutations, args.data_root)
+    write_provenance(args.out, args.n_permutations, args.data_root, args.fold_manifest)
 
     views, inventory = make_views(args.data_root)
     raw_wavenumbers, raw_spectra, _ = views["raw_global"]
@@ -768,10 +830,10 @@ def main() -> None:
                 "r2_ci_high": float(adaptive_ci.loc[0.975, "r2"]),
             }
         ]
-    ).to_csv(args.out / "adaptive_cutoff_nested.csv", index=False)
-    adaptive_selection.to_csv(
-        args.out / "adaptive_cutoff_selection.csv", index=False
+    ).to_csv(
+        args.out / "adaptive_cutoff_nested.csv", index=False
     )
+    adaptive_selection.to_csv(args.out / "adaptive_cutoff_selection.csv", index=False)
     fixed_nested_prediction = nested_predictions["rb_envelope_summary_fusion"]
     paired_adaptive = paired_group_bootstrap_difference(
         rb_target, adaptive_prediction, fixed_nested_prediction, groups
@@ -1048,8 +1110,8 @@ def main() -> None:
             ),
         )
         importances = np.zeros(x.shape[1], dtype=float)
-        cv = GroupKFold(n_splits=N_OUTER_FOLDS)
-        for train, test in cv.split(x, target, groups):
+        splits = grouped_splits(groups, N_OUTER_FOLDS)
+        for train, test in splits:
             model.fit(x[train], target[train])
             perm = permutation_importance(
                 model,
@@ -1134,8 +1196,8 @@ def main() -> None:
             name = f"{preprocessing}_envelope_summary_fusion"
             _, x, _ = views[name]
             importances = np.zeros(x.shape[1], dtype=float)
-            cv = GroupKFold(n_splits=N_OUTER_FOLDS)
-            for train, test in cv.split(x, shuffled_target, groups):
+            splits = grouped_splits(groups, N_OUTER_FOLDS)
+            for train, test in splits:
                 model = make_pipeline(
                     StandardScaler(),
                     PLSRegression(

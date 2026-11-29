@@ -28,6 +28,7 @@ specific phonon, scattering, or collective-mode mechanism.
   result tables, including adaptive-versus-fixed paired comparisons, feature-budget
   ablations, repeated grouped validation, and adaptive dummy/permutation checks.
 - `requirements.txt`: Python dependencies used by the scripts.
+- `cv_fold_manifest.json`: committed outer grouped-CV fold mapping.
 - `microgel_raman_validation_results/`: generated CSV and JSON analysis results.
 - `microgel_raman_figures/`: generated PDF and TIFF publication figures.
 
@@ -38,9 +39,18 @@ benchmark data under a local `ramanbench/` directory following the expected
 dataset layout, then run:
 
 ```powershell
+pip install -r requirements.txt
 python analyze_microgel_raman.py --out microgel_raman_validation_results --n-permutations 1000
 python plot_microgel_raman_figures.py --results microgel_raman_validation_results --out microgel_raman_figures
 ```
+
+The analysis uses `cv_fold_manifest.json` by default so the outer grouped-CV
+folds remain unchanged across environments. The exploratory adaptive analysis
+uses the contiguous `100--cutoff cm-1` representation with the prespecified
+coarse cutoff grid `800, 1000, 1200, 1400, 1600, 1800, 1850 cm-1`. Cutoff and
+PLS component count are selected inside nested grouped CV; among models within
+one standard error of the best inner RMSE, the smallest cutoff is selected.
+A different fold manifest can be selected with `--fold-manifest`.
 
 The scripts write validation tables and figures to the selected output
 directories. Do not commit raw data, credentials, virtual environments, or
