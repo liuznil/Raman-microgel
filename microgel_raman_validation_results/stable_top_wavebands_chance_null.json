@@ -1,0 +1,12 @@
+{
+  "n_bins": 48,
+  "n_views": 4,
+  "observed_bins_in_all_views": 26,
+  "null_mean_bins_in_all_views": 14.6616,
+  "null_2.5_50_97.5_percentiles": [
+    10.0,
+    15.0,
+    20.0
+  ],
+  "note": "Random ranking of features within each view; independent views assumed."
+}

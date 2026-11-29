@@ -2,6 +2,7 @@
   "data_root": "ramanbench",
   "seed": 42,
   "outer_folds": 5,
+  "random_cv": "KFold(shuffle=True, random_state=42)",
   "inner_folds": 4,
   "fixed_pls_components": 12,
   "nested_component_grid": [
@@ -11,6 +12,20 @@
     8,
     12
   ],
+  "adaptive_contiguous_cutoffs_cm-1": [
+    600,
+    700,
+    800,
+    1000,
+    1200,
+    1400,
+    1500,
+    1600,
+    1800,
+    1850
+  ],
+  "adaptive_contiguous_bins": 24,
+  "repeated_grouped_repeats": 20,
   "n_bins": 24,
   "savgol_window_points": 11,
   "savgol_polyorder": 2,

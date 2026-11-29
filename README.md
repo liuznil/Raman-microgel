@@ -17,10 +17,16 @@ specific phonon, scattering, or collective-mode mechanism.
 ## Contents
 
 - `analyze_microgel_raman.py`: data loading, feature construction, grouped PLS,
-  nested validation, bootstrap intervals, Ridge/dummy baselines, permutation
-  testing, masking, and importance stability.
+  random-CV comparison, nested validation, bootstrap intervals, Ridge/dummy
+  baselines, adaptive contiguous cutoff/component selection, permutation testing,
+  masking, peak-confound diagnostics, ablation, repeated grouped validation,
+  RPD/RER metrics, and importance stability with group-level target-permutation
+  nulls.
 - `plot_microgel_raman_figures.py`: publication figure generation.
 - `microgel_raman_saa.tex`: LaTeX manuscript source.
+- `supplementary_information.tex`: complete grouped-CV and random-versus-grouped
+  result tables, including adaptive-versus-fixed paired comparisons, feature-budget
+  ablations, repeated grouped validation, and adaptive dummy/permutation checks.
 - `requirements.txt`: Python dependencies used by the scripts.
 - `microgel_raman_validation_results/`: generated CSV and JSON analysis results.
 - `microgel_raman_figures/`: generated PDF and TIFF publication figures.

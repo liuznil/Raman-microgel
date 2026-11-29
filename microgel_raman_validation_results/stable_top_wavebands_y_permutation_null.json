@@ -1,0 +1,12 @@
+{
+  "observed_bins_in_all_views": 26,
+  "n_permutations": 100,
+  "null_mean_bins_in_all_views": 25.05,
+  "null_2.5_50_97.5_percentiles": [
+    18.0,
+    25.0,
+    32.0
+  ],
+  "permutation_unit": "diameter_group",
+  "note": "The feature matrix and its correlation structure are retained; only group-level targets are permuted. Importance was recomputed with one held-out permutation repeat per fold."
+}
