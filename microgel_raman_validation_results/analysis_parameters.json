@@ -1,5 +1,5 @@
 {
-  "data_root": "ramanbench",
+  "data_root": "D:\\AI_Data\\raman_bench_select\\ramanbench",
   "seed": 42,
   "outer_folds": 5,
   "fold_manifest": "D:\\AI_Data\\raman_bench_select\\cv_fold_manifest.json",

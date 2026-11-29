@@ -331,14 +331,26 @@ def masking(out: Path, results: Path) -> None:
     fig, ax = plt.subplots(figsize=(W_ONE_HALF, 3.1))
     ax.axvspan(100, 800, color=SEQUENTIAL_COLORS[0], alpha=0.06, zorder=0)
     ax.axvspan(800, 1850, color=SEQUENTIAL_COLORS[1], alpha=0.10, zorder=0)
-    for (name, color, marker) in zip(
-        ("raw_global", "rb_global"), (SEQUENTIAL_COLORS[0], SEQUENTIAL_COLORS[3]), ("o", "s")
+    for (name, color, marker, linestyle, label) in zip(
+        ("raw_global", "rb_global", "rb_envelope_summary_fusion"),
+        (SEQUENTIAL_COLORS[0], SEQUENTIAL_COLORS[3], SEQUENTIAL_COLORS[2]),
+        ("o", "s", "^"),
+        ("-", "-", "--"),
+        ("Raw global", "RB global", "RB envelope summary"),
     ):
         subset = data[data["view"] == name].sort_values("masked_low_cm-1")
         for _, row in subset.iterrows():
             low = row["masked_low_cm-1"]
             high = row["masked_high_cm-1"]
-            ax.hlines(row["rmse_nm"], low, high, color=color, linewidth=2.2, alpha=0.85)
+            ax.hlines(
+                row["rmse_nm"],
+                low,
+                high,
+                color=color,
+                linewidth=2.2,
+                linestyle=linestyle,
+                alpha=0.85,
+            )
             ax.plot((low + high) / 2, row["rmse_nm"], marker, color=color, markersize=4)
     ax.axvline(800, color="#555555", linewidth=0.8, linestyle=":")
     ax.set_xlabel("Masked interval boundaries on original wavenumber axis (cm$^{-1}$)")
@@ -352,7 +364,8 @@ def masking(out: Path, results: Path) -> None:
     ax.set_ylim(data["rmse_nm"].min() - 2, data["rmse_nm"].max() + 5)
     ax.plot([], [], "o-", color=SEQUENTIAL_COLORS[0], linewidth=2.2, markersize=4, label="Raw global")
     ax.plot([], [], "s-", color=SEQUENTIAL_COLORS[3], linewidth=2.2, markersize=4, label="RB global")
-    ax.legend(frameon=False, ncol=2, loc="upper right")
+    ax.plot([], [], "^--", color=SEQUENTIAL_COLORS[2], linewidth=2.2, markersize=4, label="RB envelope summary")
+    ax.legend(frameon=False, ncol=1, loc="upper right")
     save(fig, out, "fig3_spectral_masking")
 
 

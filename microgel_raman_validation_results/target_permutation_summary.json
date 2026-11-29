@@ -1,6 +1,6 @@
 {
   "view": "rb_envelope_summary_fusion",
-  "observed_rmse_nm": 58.04302058747577,
+  "observed_rmse_nm": 58.04302058747578,
   "n_permutations": 1000,
   "null_median_rmse_nm": 76.94476084496199,
   "null_p95_rmse_nm": 84.36607586477594,

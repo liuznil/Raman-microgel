@@ -1,6 +1,6 @@
 fold,selected_cutoff_cm-1,selected_components,inner_rmse,inner_rmse_se,selection_rule
 1,1200,8,59.204718055717265,1.4274042489391348,minimum cutoff within 1-SE of best inner RMSE
 2,1800,8,53.80939554523805,2.294482963345953,minimum cutoff within 1-SE of best inner RMSE
-3,1200,8,55.08064103612543,2.3964544380254673,minimum cutoff within 1-SE of best inner RMSE
+3,1200,8,55.080641036125435,2.396454438025468,minimum cutoff within 1-SE of best inner RMSE
 4,800,2,57.59415863791807,3.018418939459818,minimum cutoff within 1-SE of best inner RMSE
-5,1200,6,54.9484637788991,3.2510079895318382,minimum cutoff within 1-SE of best inner RMSE
+5,1200,6,54.948463778899104,3.2510079895318387,minimum cutoff within 1-SE of best inner RMSE
