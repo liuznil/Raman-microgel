@@ -21,12 +21,14 @@ from scipy.ndimage import maximum_filter1d
 from scipy.signal import savgol_filter
 from sklearn.dummy import DummyRegressor
 from sklearn.cross_decomposition import PLSRegression
+from sklearn.ensemble import RandomForestRegressor
 from sklearn.inspection import permutation_importance
 from sklearn.linear_model import Ridge
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from sklearn.model_selection import KFold
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVR
 
 
 DEFAULT_ROOT = Path(__file__).resolve().parent / "ramanbench"
@@ -1052,6 +1054,35 @@ def main() -> None:
         args.out / "baseline_bootstrap_metrics.csv", index=False
     )
 
+    nonlinear_specs = {
+        "rbf_svr": SVR(C=10.0, epsilon=0.1, gamma="scale", kernel="rbf"),
+        "random_forest": RandomForestRegressor(
+            n_estimators=300,
+            max_features=1.0,
+            min_samples_leaf=2,
+            random_state=SEED,
+            n_jobs=-1,
+        ),
+    }
+    nonlinear_rows: list[dict[str, float | int | str]] = []
+    for view_name in ("rb_envelope_summary_fusion", "rb_global"):
+        _, nonlinear_x, nonlinear_y = views[view_name]
+        for model_name, estimator in nonlinear_specs.items():
+            result, _ = grouped_estimator_cv(
+                nonlinear_x, nonlinear_y, groups, estimator
+            )
+            nonlinear_rows.append(
+                {
+                    "model": model_name,
+                    "view": view_name,
+                    "features": nonlinear_x.shape[1],
+                    **result,
+                }
+            )
+    pd.DataFrame(nonlinear_rows).to_csv(
+        args.out / "nonlinear_grouped_cv.csv", index=False
+    )
+
     # 候选特征的目标置换零分布。
     best = "rb_envelope_summary_fusion"
     wn, x, target = views[best]
@@ -1094,6 +1125,19 @@ def main() -> None:
             masked = masked_views(x, wn, [interval])
             result, _, _ = grouped_pls(masked, target, groups)
             masking_rows.append({"view": name, "masked_low_cm-1": interval[0], "masked_high_cm-1": interval[1], **result})
+    summary_wn, summary_x, summary_target = views["rb_envelope_summary_fusion"]
+    intervals = [(100, 150), (150, 250), (250, 400), (400, 600), (600, 800), (800, 1200), (1200, 1500), (1500, 1850)]
+    for interval in intervals:
+        masked = masked_views(summary_x, summary_wn, [interval])
+        result, _, _ = grouped_pls(masked, summary_target, groups)
+        masking_rows.append(
+            {
+                "view": "rb_envelope_summary_fusion",
+                "masked_low_cm-1": interval[0],
+                "masked_high_cm-1": interval[1],
+                **result,
+            }
+        )
     pd.DataFrame(masking_rows).to_csv(args.out / "spectral_masking.csv", index=False)
 
     # 比较不同预处理下紧凑包络融合特征的稳定性。
