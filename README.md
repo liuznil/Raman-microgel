@@ -50,24 +50,14 @@ model-selection results from physical interpretation.
 - `explore_range_aware_intervals.py`: group-level split-conformal intervals tested
   under contiguous size-range holdout.
 - `plot_microgel_raman_figures.py`: publication figure generation.
-- `microgel_Talanta.tex`: LaTeX manuscript source.
-- `supplementary_information.tex`: complete grouped-CV and random-versus-grouped
-  result tables, including adaptive-versus-fixed paired comparisons, feature-budget
-  ablations, repeated grouped validation, nested model and feature-family searches,
-  baseline/peak plus multiscale decomposition, contiguous-range stress tests, and
-  split-conformal interval-warning results.
-- `cover_letter.tex`: journal-specific submission letter.
-- `novelty_statement.txt`: Talanta submission novelty statement.
-- `highlights.docx`: editable highlights file matching the manuscript.
-- `microgel_raman_figures/fig0_graphical_abstract.pdf` and
-  `microgel_raman_figures/fig0_graphical_abstract.tiff`: graphical abstract
-  files for separate submission.
-- `microgel_Talanta.pdf` and `supplementary_information.pdf`: compiled manuscript
-  and supplementary information.
+- Manuscript and submission materials, including LaTeX sources, cover letter,
+  editable highlights, novelty statement, and compiled PDFs, are maintained locally
+  and intentionally excluded from version control.
 - `requirements.txt`: Python dependencies used by the scripts.
 - `cv_fold_manifest.json`: committed outer grouped-CV fold mapping.
 - `results/`: generated CSV and JSON analysis results.
-- `microgel_raman_figures/`: generated PDF and TIFF publication figures.
+- `microgel_raman_figures/`: generated TIFF publication figures and their CSV
+  inputs; PDF renderings are local and excluded from version control.
 
 ## Talanta submission checks
 
@@ -75,9 +65,9 @@ The current manuscript follows the journal guide: it has an abstract below 250 w
 6 English keywords, 5 highlights (each no longer than 85 characters), one
 corresponding author, 6 main-text figures, and 4 main-text tables. The article
 uses numbered references in order of appearance and has no line numbering. The
-editable highlights file, standalone novelty statement (2 sentences, 70 words),
-and graphical abstract (PDF and TIFF, 2969 x 1204 px) are prepared as separate
-submission assets.
+editable highlights, standalone novelty statement (2 sentences, 70 words), and
+graphical abstract (TIFF, 2969 x 1204 px) are prepared locally as separate
+submission assets and are not tracked in this repository.
 
 ## Data and execution
 
