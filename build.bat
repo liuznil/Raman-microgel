@@ -6,11 +6,11 @@ echo   Compiling manuscript, supplementary information, and cover letter
 echo ============================================
 
 echo [1/6] Manuscript: first pass...
-%LATEX% microgel_raman_saa.tex
+%LATEX% microgel_Talanta.tex
 if errorlevel 1 goto :error
 
 echo [2/6] Manuscript: second pass...
-%LATEX% microgel_raman_saa.tex
+%LATEX% microgel_Talanta.tex
 if errorlevel 1 goto :error
 
 echo [3/6] Supplementary information: first pass...
@@ -31,7 +31,7 @@ if errorlevel 1 goto :error
 
 echo ============================================
 echo   Done!
-echo   Outputs: microgel_raman_saa.pdf, supplementary_information.pdf,
+echo   Outputs: microgel_Talanta.pdf, supplementary_information.pdf,
 echo   and cover_letter.pdf
 echo ============================================
 exit /b 0

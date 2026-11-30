@@ -1,0 +1,6 @@
+outer_fold,selected_view,model,parameters,inner_group_rmse_nm,n_test_groups
+1,asls_lambda_1e+08_baseline_plus_positive_peaks,Ridge,"{""alpha"": 0.1}",45.62364955344013,9
+2,asls_lambda_1e+08_baseline_only,Ridge,"{""alpha"": 0.1}",45.986766389838515,9
+3,asls_lambda_1e+08_baseline_only,Ridge,"{""alpha"": 0.1}",43.6286073000594,9
+4,asls_lambda_1e+08_baseline_only,Ridge,"{""alpha"": 0.1}",44.40493187136677,9
+5,asls_lambda_1e+08_baseline_only,Ridge,"{""alpha"": 0.1}",46.218452609765976,9

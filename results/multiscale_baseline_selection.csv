@@ -1,0 +1,6 @@
+outer_fold,selected_channels,model,parameters,inner_group_rmse_nm,n_test_groups
+1,very_smooth_continuum,Ridge,"{""alpha"": 0.1}",45.91776417840288,9
+2,very_smooth_continuum,Ridge,"{""alpha"": 0.1}",45.986766389838515,9
+3,very_smooth_continuum,Ridge,"{""alpha"": 0.1}",43.6286073000594,9
+4,very_smooth_continuum,Ridge,"{""alpha"": 0.1}",44.40493187136677,9
+5,very_smooth_continuum,Ridge,"{""alpha"": 0.1}",46.218452609765976,9

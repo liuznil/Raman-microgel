@@ -729,7 +729,7 @@ def graphical_abstract(out: Path, results: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--results", type=Path, default=Path("microgel_raman_results"))
+    parser.add_argument("--results", type=Path, default=Path("results"))
     parser.add_argument("--out", type=Path, default=Path("microgel_raman_figures"))
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)

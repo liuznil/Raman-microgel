@@ -1,0 +1,102 @@
+{
+  "unit": "equal-weight mean of out-of-fold predictions per exact DLS diameter",
+  "n_spectra": 235,
+  "n_diameter_groups": 45,
+  "decomposition": "b_1e8 + (b_1e6 - b_1e8) + (b_1e4 - b_1e6) + (x - b_1e4)",
+  "asls_parameters": {
+    "smoothness_levels": [
+      10000.0,
+      1000000.0,
+      100000000.0
+    ],
+    "asymmetry": 0.01,
+    "max_iterations": 15,
+    "convergence_tolerance": 0.001,
+    "summary_bins_per_channel": 48
+  },
+  "candidate_channel_views": [
+    "very_smooth_continuum",
+    "broad_continuum",
+    "intermediate_continuum",
+    "narrow_residual",
+    "very_smooth_continuum+broad_continuum",
+    "very_smooth_continuum+intermediate_continuum",
+    "very_smooth_continuum+narrow_residual",
+    "broad_continuum+intermediate_continuum",
+    "broad_continuum+narrow_residual",
+    "intermediate_continuum+narrow_residual",
+    "very_smooth_continuum+broad_continuum+intermediate_continuum",
+    "very_smooth_continuum+broad_continuum+narrow_residual",
+    "very_smooth_continuum+intermediate_continuum+narrow_residual",
+    "broad_continuum+intermediate_continuum+narrow_residual",
+    "very_smooth_continuum+broad_continuum+intermediate_continuum+narrow_residual"
+  ],
+  "nested_selected_metrics": {
+    "rmse_nm": 47.39011768411107,
+    "mae_nm": 39.77888334205717,
+    "r2": 0.45301734745779265,
+    "bias_nm": -0.9189433932619345,
+    "max_abs_error_nm": 133.6575725936965,
+    "rpd": 1.3673923382993152,
+    "rer": 5.8028975963527065
+  },
+  "nested_selected_rmse_interval": {
+    "low_nm": 38.07654944081768,
+    "high_nm": 57.17783320980595
+  },
+  "paired_delta_vs_compact_selector": {
+    "delta_rmse_nm": -0.5822666118798807,
+    "ci_low_nm": -7.374339803429689,
+    "ci_high_nm": 8.292918503722033,
+    "bootstrap_replicates": 2000
+  },
+  "paired_delta_vs_adaptive_pls": {
+    "delta_rmse_nm": -4.073099909069583,
+    "ci_low_nm": -10.928485586484053,
+    "ci_high_nm": 3.4550307446059705,
+    "bootstrap_replicates": 2000
+  },
+  "outer_fold_selections": [
+    {
+      "outer_fold": 1,
+      "selected_channels": "very_smooth_continuum",
+      "model": "Ridge",
+      "parameters": "{\"alpha\": 0.1}",
+      "inner_group_rmse_nm": 45.91776417840288,
+      "n_test_groups": 9
+    },
+    {
+      "outer_fold": 2,
+      "selected_channels": "very_smooth_continuum",
+      "model": "Ridge",
+      "parameters": "{\"alpha\": 0.1}",
+      "inner_group_rmse_nm": 45.986766389838515,
+      "n_test_groups": 9
+    },
+    {
+      "outer_fold": 3,
+      "selected_channels": "very_smooth_continuum",
+      "model": "Ridge",
+      "parameters": "{\"alpha\": 0.1}",
+      "inner_group_rmse_nm": 43.6286073000594,
+      "n_test_groups": 9
+    },
+    {
+      "outer_fold": 4,
+      "selected_channels": "very_smooth_continuum",
+      "model": "Ridge",
+      "parameters": "{\"alpha\": 0.1}",
+      "inner_group_rmse_nm": 44.40493187136677,
+      "n_test_groups": 9
+    },
+    {
+      "outer_fold": 5,
+      "selected_channels": "very_smooth_continuum",
+      "model": "Ridge",
+      "parameters": "{\"alpha\": 0.1}",
+      "inner_group_rmse_nm": 46.218452609765976,
+      "n_test_groups": 9
+    }
+  ],
+  "interpretation_note": "The decomposition separates smoothness scales for predictive testing; its components are not identified as physical scattering, fluorescence, or Raman peaks."
+}

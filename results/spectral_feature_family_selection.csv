@@ -1,0 +1,6 @@
+outer_fold,feature_family,model,parameters,inner_group_rmse_nm,n_test_groups
+1,baseline_100_1850_summary24,PLS,"{""n_components"": 8}",50.59599325623864,9
+2,baseline_100_1850_summary24,Ridge,"{""alpha"": 1.0}",46.648531700182644,9
+3,global_100_3425_summary48,Ridge,"{""alpha"": 0.1}",43.11863332662545,9
+4,regional_moments_and_area_ratios,PLS,"{""n_components"": 8}",48.813309705288425,9
+5,baseline_100_1850_summary24,Ridge,"{""alpha"": 0.1}",46.04020032852354,9

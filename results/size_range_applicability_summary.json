@@ -1,0 +1,117 @@
+{
+  "unit": "equal-weight mean of out-of-fold predictions per exact DLS diameter",
+  "validation": "Outer folds hold out contiguous sorted diameter blocks. Within each outer training set, model and feature view are selected using inner contiguous-block validation.",
+  "n_spectra": 235,
+  "n_diameter_groups": 45,
+  "n_outer_blocks": 5,
+  "n_inner_blocks": 4,
+  "blocked_metrics": {
+    "rmse_nm": 68.04258160690001,
+    "mae_nm": 56.29344991180415,
+    "r2": -0.12761162435254403,
+    "bias_nm": -0.24385567950042236,
+    "max_abs_error_nm": 136.16647782327118,
+    "rpd": 0.9523578074495792,
+    "rer": 4.041586804991435
+  },
+  "edge_blocks": {
+    "folds": [
+      1,
+      5
+    ],
+    "n_groups": 18,
+    "rmse_nm": 93.47944386848286,
+    "bias_nm": -5.650586104651467
+  },
+  "interior_blocks": {
+    "folds": [
+      2,
+      3,
+      4
+    ],
+    "n_groups": 27,
+    "rmse_nm": 43.48237844896317,
+    "bias_nm": 3.360631270600274
+  },
+  "abs_error_vs_nearest_training_diameter_gap_spearman": 0.5077092931622239,
+  "descriptive_delta_rmse_vs_interleaved_nested_nm": {
+    "delta_nm": 20.070197310909066,
+    "bootstrap_ci_low_nm": 13.74841048063601,
+    "bootstrap_ci_high_nm": 26.36675653599219,
+    "bootstrap_replicates": 2000,
+    "note": "Descriptive paired group bootstrap only; blocked and interleaved validation estimate different prediction tasks."
+  },
+  "outer_fold_selections": [
+    {
+      "outer_fold": 1,
+      "heldout_min_nm": 208.0,
+      "heldout_max_nm": 294.0,
+      "n_test_groups": 9,
+      "outside_training_range_groups": 9,
+      "max_nearest_training_gap_nm": 87.0,
+      "model": "Ridge",
+      "view": "contiguous_100_1850",
+      "parameters": "{\"alpha\": 0.1}",
+      "inner_block_rmse_nm": 57.72076123295511,
+      "outer_rmse_nm": 89.1188147875775,
+      "outer_bias_nm": 84.36120029041525
+    },
+    {
+      "outer_fold": 2,
+      "heldout_min_nm": 295.0,
+      "heldout_max_nm": 342.0,
+      "n_test_groups": 9,
+      "outside_training_range_groups": 0,
+      "max_nearest_training_gap_nm": 24.0,
+      "model": "Ridge",
+      "view": "contiguous_100_1850",
+      "parameters": "{\"alpha\": 0.1}",
+      "inner_block_rmse_nm": 80.78724716320049,
+      "outer_rmse_nm": 43.99536761695299,
+      "outer_bias_nm": 20.082668063598575
+    },
+    {
+      "outer_fold": 3,
+      "heldout_min_nm": 343.0,
+      "heldout_max_nm": 374.0,
+      "n_test_groups": 9,
+      "outside_training_range_groups": 0,
+      "max_nearest_training_gap_nm": 15.0,
+      "model": "Ridge",
+      "view": "contiguous_100_1850",
+      "parameters": "{\"alpha\": 0.1}",
+      "inner_block_rmse_nm": 71.30183615641738,
+      "outer_rmse_nm": 33.99367391483071,
+      "outer_bias_nm": 23.62571568441102
+    },
+    {
+      "outer_fold": 4,
+      "heldout_min_nm": 375.0,
+      "heldout_max_nm": 410.0,
+      "n_test_groups": 9,
+      "outside_training_range_groups": 0,
+      "max_nearest_training_gap_nm": 22.0,
+      "model": "Ridge",
+      "view": "contiguous_100_1850",
+      "parameters": "{\"alpha\": 0.1}",
+      "inner_block_rmse_nm": 73.78561605298238,
+      "outer_rmse_nm": 50.80343953668778,
+      "outer_bias_nm": -33.62648993620878
+    },
+    {
+      "outer_fold": 5,
+      "heldout_min_nm": 420.0,
+      "heldout_max_nm": 483.0,
+      "n_test_groups": 9,
+      "outside_training_range_groups": 9,
+      "max_nearest_training_gap_nm": 73.0,
+      "model": "PLS",
+      "view": "contiguous_100_1850",
+      "parameters": "{\"n_components\": 8}",
+      "inner_block_rmse_nm": 56.594417056270125,
+      "outer_rmse_nm": 97.64553088994464,
+      "outer_bias_nm": -95.66237249971817
+    }
+  ],
+  "interpretation_note": "This estimates performance when an entire contiguous size interval is absent from training; it is not directly comparable to random or interleaved grouped validation as an estimate of interpolation."
+}

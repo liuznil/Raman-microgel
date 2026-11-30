@@ -1,0 +1,6 @@
+outer_fold,model,view,parameters,inner_rmse_nm,n_train_spectra,n_test_spectra,n_train_groups,n_test_groups
+1,PLS,contiguous_100_1850,"{""n_components"": 8}",50.59599325623864,185,50,36,9
+2,Ridge,contiguous_100_1850,"{""alpha"": 1.0}",46.648531700182644,185,50,36,9
+3,Ridge,contiguous_100_1850,"{""alpha"": 1.0}",44.62258034310478,190,45,36,9
+4,Ridge,fusion,"{""alpha"": 1.0}",47.77485581762992,190,45,36,9
+5,Ridge,contiguous_100_1850,"{""alpha"": 0.1}",46.04020032852354,190,45,36,9

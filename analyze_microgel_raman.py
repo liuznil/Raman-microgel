@@ -721,7 +721,7 @@ def main() -> None:
         default=DEFAULT_ROOT,
         help="Directory containing the microgel_size_*/data/*.parquet benchmark files.",
     )
-    parser.add_argument("--out", type=Path, default=Path("microgel_raman_results"))
+    parser.add_argument("--out", type=Path, default=Path("results"))
     parser.add_argument("--n-permutations", type=int, default=1000)
     parser.add_argument(
         "--fold-manifest",

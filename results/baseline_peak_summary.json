@@ -1,0 +1,95 @@
+{
+  "unit": "equal-weight mean of out-of-fold predictions per exact DLS diameter",
+  "n_spectra": 235,
+  "n_diameter_groups": 45,
+  "asls_parameters": {
+    "smoothness_candidates": [
+      1000000.0,
+      100000000.0
+    ],
+    "asymmetry": 0.01,
+    "max_iterations": 15,
+    "convergence_tolerance": 0.001,
+    "summary_bins_per_channel": 48
+  },
+  "candidate_feature_views": [
+    "asls_lambda_1e+06_baseline_only",
+    "asls_lambda_1e+06_signed_residual_only",
+    "asls_lambda_1e+06_positive_peaks_only",
+    "asls_lambda_1e+06_baseline_plus_signed_residual",
+    "asls_lambda_1e+06_baseline_plus_positive_peaks",
+    "asls_lambda_1e+08_baseline_only",
+    "asls_lambda_1e+08_signed_residual_only",
+    "asls_lambda_1e+08_positive_peaks_only",
+    "asls_lambda_1e+08_baseline_plus_signed_residual",
+    "asls_lambda_1e+08_baseline_plus_positive_peaks"
+  ],
+  "nested_selected_metrics": {
+    "rmse_nm": 49.85144463314315,
+    "mae_nm": 42.33974347643722,
+    "r2": 0.39472397073160725,
+    "bias_nm": -3.5860250282937574,
+    "max_abs_error_nm": 133.6575725936965,
+    "rpd": 1.2998797589362987,
+    "rer": 5.516389786168191
+  },
+  "nested_selected_rmse_interval": {
+    "low_nm": 40.618392965331104,
+    "high_nm": 59.164332914807666
+  },
+  "paired_delta_vs_previous_compact_selector": {
+    "delta_rmse_nm": 1.8790603371522039,
+    "ci_low_nm": -5.704928426143997,
+    "ci_high_nm": 11.169806002652823,
+    "bootstrap_replicates": 2000
+  },
+  "paired_delta_vs_adaptive_pls": {
+    "delta_rmse_nm": -1.6117729600374986,
+    "ci_low_nm": -8.409958613132313,
+    "ci_high_nm": 5.761565695832182,
+    "bootstrap_replicates": 2000
+  },
+  "outer_fold_selections": [
+    {
+      "outer_fold": 1,
+      "selected_view": "asls_lambda_1e+08_baseline_plus_positive_peaks",
+      "model": "Ridge",
+      "parameters": "{\"alpha\": 0.1}",
+      "inner_group_rmse_nm": 45.62364955344013,
+      "n_test_groups": 9
+    },
+    {
+      "outer_fold": 2,
+      "selected_view": "asls_lambda_1e+08_baseline_only",
+      "model": "Ridge",
+      "parameters": "{\"alpha\": 0.1}",
+      "inner_group_rmse_nm": 45.986766389838515,
+      "n_test_groups": 9
+    },
+    {
+      "outer_fold": 3,
+      "selected_view": "asls_lambda_1e+08_baseline_only",
+      "model": "Ridge",
+      "parameters": "{\"alpha\": 0.1}",
+      "inner_group_rmse_nm": 43.6286073000594,
+      "n_test_groups": 9
+    },
+    {
+      "outer_fold": 4,
+      "selected_view": "asls_lambda_1e+08_baseline_only",
+      "model": "Ridge",
+      "parameters": "{\"alpha\": 0.1}",
+      "inner_group_rmse_nm": 44.40493187136677,
+      "n_test_groups": 9
+    },
+    {
+      "outer_fold": 5,
+      "selected_view": "asls_lambda_1e+08_baseline_only",
+      "model": "Ridge",
+      "parameters": "{\"alpha\": 0.1}",
+      "inner_group_rmse_nm": 46.218452609765976,
+      "n_test_groups": 9
+    }
+  ],
+  "interpretation_note": "This tests whether retaining estimated baseline and peak-residual channels improves prediction; it does not validate a physical baseline/peak assignment."
+}

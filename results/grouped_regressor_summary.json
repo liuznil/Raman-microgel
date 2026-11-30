@@ -1,0 +1,105 @@
+{
+  "unit": "equal-weight mean of out-of-fold predictions per exact DLS diameter",
+  "n_spectra": 235,
+  "n_diameter_groups": 45,
+  "models": [
+    "PLS",
+    "Ridge",
+    "RBF-SVR",
+    "RandomForest",
+    "ExtraTrees",
+    "HistGradientBoosting"
+  ],
+  "views": [
+    "low",
+    "fingerprint",
+    "fusion",
+    "contiguous_100_1850"
+  ],
+  "nested_selected_model_metrics": {
+    "rmse_nm": 47.97238429599095,
+    "mae_nm": 39.92863835665929,
+    "r2": 0.43949358595506893,
+    "bias_nm": 1.628656750398203,
+    "max_abs_error_nm": 104.54537011849607,
+    "rpd": 1.350795562558098,
+    "rer": 5.732464709346993
+  },
+  "nested_selected_model_rmse_ci_nm": {
+    "low": 40.113449017067055,
+    "high": 55.69838702219155
+  },
+  "adaptive_pls_group_mean_prediction_metrics": {
+    "rmse_nm": 51.46321759318065,
+    "mae_nm": 42.138828759759754,
+    "r2": 0.3549522716318563,
+    "bias_nm": -1.8393618802166505,
+    "max_abs_error_nm": 110.78843487914202,
+    "rpd": 1.259168914478116,
+    "rer": 5.343622355171979
+  },
+  "paired_delta_rmse_vs_adaptive_pls_group_bootstrap": {
+    "delta_rmse_nm": -3.4908332971897025,
+    "delta_ci_low_nm": -7.779571359567157,
+    "delta_ci_high_nm": 1.168098337444354,
+    "bootstrap_replicates": 2000
+  },
+  "outer_fold_selections": [
+    {
+      "outer_fold": 1,
+      "model": "PLS",
+      "view": "contiguous_100_1850",
+      "parameters": "{\"n_components\": 8}",
+      "inner_rmse_nm": 50.59599325623864,
+      "n_train_spectra": 185,
+      "n_test_spectra": 50,
+      "n_train_groups": 36,
+      "n_test_groups": 9
+    },
+    {
+      "outer_fold": 2,
+      "model": "Ridge",
+      "view": "contiguous_100_1850",
+      "parameters": "{\"alpha\": 1.0}",
+      "inner_rmse_nm": 46.648531700182644,
+      "n_train_spectra": 185,
+      "n_test_spectra": 50,
+      "n_train_groups": 36,
+      "n_test_groups": 9
+    },
+    {
+      "outer_fold": 3,
+      "model": "Ridge",
+      "view": "contiguous_100_1850",
+      "parameters": "{\"alpha\": 1.0}",
+      "inner_rmse_nm": 44.62258034310478,
+      "n_train_spectra": 190,
+      "n_test_spectra": 45,
+      "n_train_groups": 36,
+      "n_test_groups": 9
+    },
+    {
+      "outer_fold": 4,
+      "model": "Ridge",
+      "view": "fusion",
+      "parameters": "{\"alpha\": 1.0}",
+      "inner_rmse_nm": 47.77485581762992,
+      "n_train_spectra": 190,
+      "n_test_spectra": 45,
+      "n_train_groups": 36,
+      "n_test_groups": 9
+    },
+    {
+      "outer_fold": 5,
+      "model": "Ridge",
+      "view": "contiguous_100_1850",
+      "parameters": "{\"alpha\": 0.1}",
+      "inner_rmse_nm": 46.04020032852354,
+      "n_train_spectra": 190,
+      "n_test_spectra": 45,
+      "n_train_groups": 36,
+      "n_test_groups": 9
+    }
+  ],
+  "selection_note": "Each outer fold selected both feature view and regressor only within its training groups; outer predictions were not used for tuning."
+}

@@ -1,0 +1,6 @@
+outer_fold,heldout_min_nm,heldout_max_nm,n_test_groups,outside_training_range_groups,max_nearest_training_gap_nm,model,view,parameters,inner_block_rmse_nm,outer_rmse_nm,outer_bias_nm
+1,208.0,294.0,9,9,87.0,Ridge,contiguous_100_1850,"{""alpha"": 0.1}",57.72076123295511,89.1188147875775,84.36120029041525
+2,295.0,342.0,9,0,24.0,Ridge,contiguous_100_1850,"{""alpha"": 0.1}",80.78724716320049,43.99536761695299,20.082668063598575
+3,343.0,374.0,9,0,15.0,Ridge,contiguous_100_1850,"{""alpha"": 0.1}",71.30183615641738,33.99367391483071,23.62571568441102
+4,375.0,410.0,9,0,22.0,Ridge,contiguous_100_1850,"{""alpha"": 0.1}",73.78561605298238,50.80343953668778,-33.62648993620878
+5,420.0,483.0,9,9,73.0,PLS,contiguous_100_1850,"{""n_components"": 8}",56.594417056270125,97.64553088994464,-95.66237249971817
