@@ -19,7 +19,7 @@ from explore_size_range_applicability import (
 )
 
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = ROOT / "results"
 OUTER_BLOCKS = 5
 INNER_BLOCKS = 3

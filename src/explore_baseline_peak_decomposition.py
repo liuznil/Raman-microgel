@@ -18,7 +18,7 @@ from sklearn.preprocessing import StandardScaler
 import analyze_microgel_raman as analysis
 
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "ramanbench" / "microgel_size_raw_global" / "data" / "train-00000-of-00001.parquet"
 MANIFEST = ROOT / "cv_fold_manifest.json"
 OUTPUT = ROOT / "results"

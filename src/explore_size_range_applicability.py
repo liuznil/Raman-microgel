@@ -15,7 +15,7 @@ import analyze_microgel_raman as analysis
 import compare_grouped_regressors as regressors
 
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = ROOT / "results"
 OUTER_BLOCKS = 5
 INNER_BLOCKS = 4

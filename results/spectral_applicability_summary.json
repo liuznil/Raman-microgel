@@ -1,0 +1,367 @@
+{
+  "protocol": "Exploratory fixed 100-1850 cm-1 RB envelope-summary representation; group mean features; proper-training StandardScaler and five-component PCA; separate nine-group calibration set with eighth order-statistic thresholds for each score; contiguous held-out predictions from the existing split-conformal stress test. No guarantee under range shift.",
+  "error_threshold_nm": 50.0,
+  "folds": [
+    {
+      "outer_fold": 1,
+      "proper_training_groups_nm": [
+        295.0,
+        297.0,
+        301.0,
+        318.0,
+        329.0,
+        340.0,
+        342.0,
+        343.0,
+        344.0,
+        345.0,
+        349.0,
+        357.0,
+        365.0,
+        373.0,
+        374.0,
+        375.0,
+        380.0,
+        383.0,
+        396.0,
+        408.0,
+        410.0,
+        420.0,
+        442.0,
+        443.0,
+        448.0,
+        475.0,
+        483.0
+      ],
+      "calibration_groups_nm": [
+        299.0,
+        341.0,
+        356.0,
+        377.0,
+        385.0,
+        399.0,
+        423.0,
+        445.0,
+        458.0
+      ],
+      "leverage_threshold": 5.579499982293527,
+      "q_threshold": 14.53533792150207
+    },
+    {
+      "outer_fold": 2,
+      "proper_training_groups_nm": [
+        208.0,
+        251.0,
+        255.0,
+        271.0,
+        290.0,
+        292.0,
+        294.0,
+        343.0,
+        344.0,
+        349.0,
+        357.0,
+        373.0,
+        374.0,
+        375.0,
+        377.0,
+        380.0,
+        383.0,
+        385.0,
+        408.0,
+        410.0,
+        423.0,
+        442.0,
+        443.0,
+        448.0,
+        458.0,
+        475.0,
+        483.0
+      ],
+      "calibration_groups_nm": [
+        268.0,
+        291.0,
+        345.0,
+        356.0,
+        365.0,
+        396.0,
+        399.0,
+        420.0,
+        445.0
+      ],
+      "leverage_threshold": 8.264666434204916,
+      "q_threshold": 12.23714933093881
+    },
+    {
+      "outer_fold": 3,
+      "proper_training_groups_nm": [
+        208.0,
+        255.0,
+        268.0,
+        271.0,
+        291.0,
+        292.0,
+        295.0,
+        297.0,
+        299.0,
+        301.0,
+        318.0,
+        329.0,
+        340.0,
+        341.0,
+        342.0,
+        375.0,
+        377.0,
+        383.0,
+        385.0,
+        396.0,
+        420.0,
+        423.0,
+        442.0,
+        445.0,
+        448.0,
+        458.0,
+        475.0
+      ],
+      "calibration_groups_nm": [
+        251.0,
+        290.0,
+        294.0,
+        380.0,
+        399.0,
+        408.0,
+        410.0,
+        443.0,
+        483.0
+      ],
+      "leverage_threshold": 8.102481044732201,
+      "q_threshold": 8.903691654452743
+    },
+    {
+      "outer_fold": 4,
+      "proper_training_groups_nm": [
+        208.0,
+        255.0,
+        268.0,
+        271.0,
+        291.0,
+        292.0,
+        294.0,
+        295.0,
+        299.0,
+        301.0,
+        318.0,
+        341.0,
+        342.0,
+        344.0,
+        345.0,
+        349.0,
+        356.0,
+        357.0,
+        373.0,
+        420.0,
+        423.0,
+        442.0,
+        443.0,
+        445.0,
+        448.0,
+        475.0,
+        483.0
+      ],
+      "calibration_groups_nm": [
+        251.0,
+        290.0,
+        297.0,
+        329.0,
+        340.0,
+        343.0,
+        365.0,
+        374.0,
+        458.0
+      ],
+      "leverage_threshold": 5.042962008927689,
+      "q_threshold": 3.9595621900982603
+    },
+    {
+      "outer_fold": 5,
+      "proper_training_groups_nm": [
+        208.0,
+        251.0,
+        268.0,
+        291.0,
+        292.0,
+        294.0,
+        295.0,
+        297.0,
+        301.0,
+        340.0,
+        342.0,
+        343.0,
+        344.0,
+        345.0,
+        349.0,
+        356.0,
+        365.0,
+        373.0,
+        374.0,
+        375.0,
+        377.0,
+        380.0,
+        383.0,
+        385.0,
+        396.0,
+        408.0,
+        410.0
+      ],
+      "calibration_groups_nm": [
+        255.0,
+        271.0,
+        290.0,
+        299.0,
+        318.0,
+        329.0,
+        341.0,
+        357.0,
+        399.0
+      ],
+      "leverage_threshold": 10.483915907437579,
+      "q_threshold": 14.170926408800009
+    }
+  ],
+  "all_groups": {
+    "leverage_warning": {
+      "flagged": {
+        "n": 12,
+        "mae_nm": 80.13522428924439,
+        "rmse_nm": 93.94089161870359,
+        "errors_over_50_nm": 8
+      },
+      "unflagged": {
+        "n": 33,
+        "mae_nm": 48.523311552077466,
+        "rmse_nm": 61.47757491569357,
+        "errors_over_50_nm": 14
+      },
+      "high_error_sensitivity": 0.36363636363636365,
+      "low_error_specificity": 0.8260869565217391
+    },
+    "q_warning": {
+      "flagged": {
+        "n": 9,
+        "mae_nm": 71.13824938797218,
+        "rmse_nm": 84.58819748478176,
+        "errors_over_50_nm": 5
+      },
+      "unflagged": {
+        "n": 36,
+        "mae_nm": 53.406881338826096,
+        "rmse_nm": 67.95126280648789,
+        "errors_over_50_nm": 17
+      },
+      "high_error_sensitivity": 0.22727272727272727,
+      "low_error_specificity": 0.8260869565217391
+    },
+    "spectral_warning": {
+      "flagged": {
+        "n": 16,
+        "mae_nm": 74.0386418310587,
+        "rmse_nm": 87.38718333970239,
+        "errors_over_50_nm": 10
+      },
+      "unflagged": {
+        "n": 29,
+        "mae_nm": 47.52667942732931,
+        "rmse_nm": 61.14922944862066,
+        "errors_over_50_nm": 12
+      },
+      "high_error_sensitivity": 0.45454545454545453,
+      "low_error_specificity": 0.7391304347826086
+    },
+    "range_warning_80": {
+      "flagged": {
+        "n": 22,
+        "mae_nm": 83.0384343707823,
+        "rmse_nm": 89.57843693109866,
+        "errors_over_50_nm": 17
+      },
+      "unflagged": {
+        "n": 23,
+        "mae_nm": 32.00201811009909,
+        "rmse_nm": 48.493574925817754,
+        "errors_over_50_nm": 5
+      },
+      "high_error_sensitivity": 0.7727272727272727,
+      "low_error_specificity": 0.782608695652174
+    },
+    "combined_warning": {
+      "flagged": {
+        "n": 28,
+        "mae_nm": 74.59211092686765,
+        "rmse_nm": 84.61796827408241,
+        "errors_over_50_nm": 19
+      },
+      "unflagged": {
+        "n": 17,
+        "mae_nm": 27.90075686689384,
+        "rmse_nm": 42.103738174159155,
+        "errors_over_50_nm": 3
+      },
+      "high_error_sensitivity": 0.8636363636363636,
+      "low_error_specificity": 0.6086956521739131
+    }
+  },
+  "in_range_groups": {
+    "flagged": {
+      "n": 7,
+      "mae_nm": 39.31055776170399,
+      "rmse_nm": 55.70722489183367,
+      "errors_over_50_nm": 2
+    },
+    "unflagged": {
+      "n": 20,
+      "mae_nm": 28.2527296220656,
+      "rmse_nm": 38.97938288690457,
+      "errors_over_50_nm": 3
+    },
+    "high_error_sensitivity": 0.4,
+    "low_error_specificity": 0.7727272727272727
+  },
+  "outside_range_groups": {
+    "flagged": {
+      "n": 9,
+      "mae_nm": 101.04937388500123,
+      "rmse_nm": 105.65207715090278,
+      "errors_over_50_nm": 8
+    },
+    "unflagged": {
+      "n": 9,
+      "mae_nm": 90.35767899458197,
+      "rmse_nm": 93.12463201881866,
+      "errors_over_50_nm": 9
+    },
+    "high_error_sensitivity": 0.47058823529411764,
+    "low_error_specificity": 0.0
+  },
+  "quadrants": {
+    "spectral_0_range_0": {
+      "n": 17,
+      "mae_nm": 27.90075686689384
+    },
+    "spectral_0_range_1": {
+      "n": 12,
+      "mae_nm": 75.33006972127956
+    },
+    "spectral_1_range_0": {
+      "n": 6,
+      "mae_nm": 43.6222582991806
+    },
+    "spectral_1_range_1": {
+      "n": 10,
+      "mae_nm": 92.28847195018554
+    }
+  },
+  "score_error_spearman": {
+    "leverage": 0.4081686429512516,
+    "q_residual": -0.07562582345191039
+  }
+}

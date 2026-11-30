@@ -1,0 +1,300 @@
+{
+  "protocol": "Post-hoc low-wavenumber features; 5 outer exact-diameter grouped folds, 4 inner grouped folds selecting raw/area-normalized/combined and Ridge alpha. Median imputation, missingness indicators and scaling fitted in training folds. Errors use means of held-out spectral predictions per diameter group; contiguous evaluation uses contiguous outer and inner splits.",
+  "parameters": {
+    "data": "ramanbench\\microgel_size_raw_global\\data\\train-00000-of-00001.parquet",
+    "fold_manifest": "cv_fold_manifest.json",
+    "low_bounds_cm-1": [
+      100.0,
+      800.0
+    ],
+    "fingerprint_bounds_cm-1": [
+      800.0,
+      1850.0
+    ],
+    "normalization": "Sum of signed trapezoidal low and fingerprint areas per spectrum",
+    "baseline_bounds_cm-1": [
+      100.0,
+      3425.0
+    ],
+    "asls_smoothness": 100000000.0,
+    "asls_asymmetry": 0.01,
+    "baseline_polynomial_center_cm-1": 450.0,
+    "savgol_window_points": 11,
+    "savgol_polynomial_order": 2,
+    "ridge_alphas": [
+      0.1,
+      1.0,
+      10.0,
+      100.0
+    ],
+    "bootstrap_replicates": 2000,
+    "bootstrap_seed": 42
+  },
+  "n_spectra": 235,
+  "n_groups": 45,
+  "spectra_with_negative_low_intensity": 157,
+  "peak_windows_cm-1": [
+    [
+      365.0,
+      385.0
+    ],
+    [
+      408.0,
+      428.0
+    ],
+    [
+      437.0,
+      457.0
+    ],
+    [
+      568.0,
+      588.0
+    ],
+    [
+      740.0,
+      760.0
+    ]
+  ],
+  "selection": [
+    {
+      "outer_fold": 1,
+      "view": "combined",
+      "alpha": 0.1,
+      "inner_group_rmse_nm": 53.95105321526539
+    },
+    {
+      "outer_fold": 2,
+      "view": "combined",
+      "alpha": 0.1,
+      "inner_group_rmse_nm": 51.3690484853824
+    },
+    {
+      "outer_fold": 3,
+      "view": "combined",
+      "alpha": 0.1,
+      "inner_group_rmse_nm": 51.1626740929849
+    },
+    {
+      "outer_fold": 4,
+      "view": "combined",
+      "alpha": 0.1,
+      "inner_group_rmse_nm": 53.08399376706061
+    },
+    {
+      "outer_fold": 5,
+      "view": "combined",
+      "alpha": 0.1,
+      "inner_group_rmse_nm": 49.89900531327949
+    }
+  ],
+  "nested_metrics": {
+    "rmse_nm": 53.15718438937695,
+    "mae_nm": 43.99798606290237,
+    "r2": 0.31178851289718523,
+    "bias_nm": 0.04161573386936779,
+    "max_abs_error_nm": 114.57222576951926,
+    "rpd": 1.2190428175745576,
+    "rer": 5.173336457883511
+  },
+  "paired_delta_vs_compact_selector": {
+    "delta_rmse_nm": 5.184800093386002,
+    "ci_low_nm": 1.1832426536126994,
+    "ci_high_nm": 8.820141760007983,
+    "bootstrap_replicates": 2000
+  },
+  "blocked_selection": [
+    {
+      "outer_fold": 1,
+      "view": "combined",
+      "alpha": 0.1,
+      "inner_group_rmse_nm": 61.408685964601894
+    },
+    {
+      "outer_fold": 2,
+      "view": "combined",
+      "alpha": 0.1,
+      "inner_group_rmse_nm": 82.2677067827502
+    },
+    {
+      "outer_fold": 3,
+      "view": "combined",
+      "alpha": 0.1,
+      "inner_group_rmse_nm": 85.03987010383203
+    },
+    {
+      "outer_fold": 4,
+      "view": "normalized",
+      "alpha": 0.1,
+      "inner_group_rmse_nm": 82.95142783823145
+    },
+    {
+      "outer_fold": 5,
+      "view": "combined",
+      "alpha": 10.0,
+      "inner_group_rmse_nm": 63.22275885583642
+    }
+  ],
+  "blocked_metrics": {
+    "rmse_nm": 70.08777156806185,
+    "mae_nm": 59.18112351700665,
+    "r2": -0.1964167438031732,
+    "bias_nm": -0.1951006226459905,
+    "max_abs_error_nm": 143.57874874878325,
+    "rpd": 0.924567615470961,
+    "rer": 3.923651642040709
+  },
+  "blocked_edge_rmse_nm": 99.43784797695346,
+  "blocked_interior_rmse_nm": 39.940403087219366,
+  "blocked_paired_delta_vs_compact_selector": {
+    "delta_rmse_nm": 2.0451899611618387,
+    "ci_low_nm": -4.2080894446328765,
+    "ci_high_nm": 8.12826614158247,
+    "bootstrap_replicates": 2000
+  },
+  "feature_associations": [
+    {
+      "feature": "area_raw",
+      "valid_groups": 45,
+      "missing_spectra": 0,
+      "spearman_rho": -0.027009222661396572
+    },
+    {
+      "feature": "centroid",
+      "valid_groups": 45,
+      "missing_spectra": 0,
+      "spearman_rho": 0.406455862977602
+    },
+    {
+      "feature": "spread",
+      "valid_groups": 45,
+      "missing_spectra": 0,
+      "spearman_rho": 0.4026350461133069
+    },
+    {
+      "feature": "low_fingerprint_area_ratio",
+      "valid_groups": 45,
+      "missing_spectra": 0,
+      "spearman_rho": 0.44005270092226606
+    },
+    {
+      "feature": "baseline_slope_raw",
+      "valid_groups": 45,
+      "missing_spectra": 0,
+      "spearman_rho": 0.35256916996047427
+    },
+    {
+      "feature": "baseline_curvature_raw",
+      "valid_groups": 45,
+      "missing_spectra": 0,
+      "spearman_rho": 0.06086956521739129
+    },
+    {
+      "feature": "area_normalized",
+      "valid_groups": 45,
+      "missing_spectra": 0,
+      "spearman_rho": 0.43399209486166
+    },
+    {
+      "feature": "baseline_slope_normalized",
+      "valid_groups": 45,
+      "missing_spectra": 0,
+      "spearman_rho": 0.38682476943346505
+    },
+    {
+      "feature": "baseline_curvature_normalized",
+      "valid_groups": 45,
+      "missing_spectra": 0,
+      "spearman_rho": 0.267193675889328
+    },
+    {
+      "feature": "peak_375_area_raw",
+      "valid_groups": 45,
+      "missing_spectra": 0,
+      "spearman_rho": 0.24308300395256913
+    },
+    {
+      "feature": "peak_375_area_normalized",
+      "valid_groups": 45,
+      "missing_spectra": 0,
+      "spearman_rho": 0.3472990777338603
+    },
+    {
+      "feature": "peak_375_fwhm",
+      "valid_groups": 45,
+      "missing_spectra": 0,
+      "spearman_rho": 0.05876152832674571
+    },
+    {
+      "feature": "peak_418_area_raw",
+      "valid_groups": 45,
+      "missing_spectra": 0,
+      "spearman_rho": 0.30052700922266135
+    },
+    {
+      "feature": "peak_418_area_normalized",
+      "valid_groups": 45,
+      "missing_spectra": 0,
+      "spearman_rho": 0.5217391304347825
+    },
+    {
+      "feature": "peak_418_fwhm",
+      "valid_groups": 45,
+      "missing_spectra": 0,
+      "spearman_rho": 0.2581027667984189
+    },
+    {
+      "feature": "peak_447_area_raw",
+      "valid_groups": 45,
+      "missing_spectra": 0,
+      "spearman_rho": -0.07048748353096179
+    },
+    {
+      "feature": "peak_447_area_normalized",
+      "valid_groups": 45,
+      "missing_spectra": 0,
+      "spearman_rho": -0.12964426877470356
+    },
+    {
+      "feature": "peak_447_fwhm",
+      "valid_groups": 45,
+      "missing_spectra": 0,
+      "spearman_rho": -0.43557312252964425
+    },
+    {
+      "feature": "peak_578_area_raw",
+      "valid_groups": 45,
+      "missing_spectra": 0,
+      "spearman_rho": 0.3260869565217391
+    },
+    {
+      "feature": "peak_578_area_normalized",
+      "valid_groups": 45,
+      "missing_spectra": 0,
+      "spearman_rho": 0.52266139657444
+    },
+    {
+      "feature": "peak_578_fwhm",
+      "valid_groups": 45,
+      "missing_spectra": 0,
+      "spearman_rho": 0.35111989459815546
+    },
+    {
+      "feature": "peak_750_area_raw",
+      "valid_groups": 45,
+      "missing_spectra": 0,
+      "spearman_rho": 0.22160737812911724
+    },
+    {
+      "feature": "peak_750_area_normalized",
+      "valid_groups": 45,
+      "missing_spectra": 0,
+      "spearman_rho": 0.5043478260869565
+    },
+    {
+      "feature": "peak_750_fwhm",
+      "valid_groups": 45,
+      "missing_spectra": 0,
+      "spearman_rho": -0.014097496706192357
+    }
+  ]
+}

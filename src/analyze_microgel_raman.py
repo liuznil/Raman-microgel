@@ -31,7 +31,8 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVR
 
 
-DEFAULT_ROOT = Path(__file__).resolve().parent / "ramanbench"
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_ROOT = PROJECT_ROOT / "ramanbench"
 LOW = (100.0, 799.9)
 FINGERPRINT = (800.0, 1850.0)
 GLOBAL = (100.0, 3425.0)
@@ -51,7 +52,7 @@ IMPORTANCE_REPEATS = 3
 TOP_FRACTION = 0.2
 ADAPTIVE_CUTOFFS = (800, 1000, 1200, 1400, 1600, 1800, 1850)
 N_REPEATED_GROUPED = 20
-FOLD_MANIFEST_PATH = Path(__file__).resolve().parent / "cv_fold_manifest.json"
+FOLD_MANIFEST_PATH = PROJECT_ROOT / "cv_fold_manifest.json"
 ACTIVE_FOLD_MAP: dict[float, int] | None = None
 
 

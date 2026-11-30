@@ -1,16 +1,18 @@
 @echo off
+pushd "%~dp0.."
+if errorlevel 1 exit /b 1
 set "LATEX=pdflatex -interaction=nonstopmode -halt-on-error"
 
 echo ============================================
-echo   Compiling manuscript, supplementary information, and cover letter
+echo   Compiling ACA manuscript, supplementary information, and cover letter
 echo ============================================
 
 echo [1/6] Manuscript: first pass...
-%LATEX% microgel_Talanta.tex
+%LATEX% microgel_ACA.tex
 if errorlevel 1 goto :error
 
 echo [2/6] Manuscript: second pass...
-%LATEX% microgel_Talanta.tex
+%LATEX% microgel_ACA.tex
 if errorlevel 1 goto :error
 
 echo [3/6] Supplementary information: first pass...
@@ -31,13 +33,15 @@ if errorlevel 1 goto :error
 
 echo ============================================
 echo   Done!
-echo   Outputs: microgel_Talanta.pdf, supplementary_information.pdf,
+echo   Outputs: microgel_ACA.pdf, supplementary_information.pdf,
 echo   and cover_letter.pdf
 echo ============================================
+popd
 exit /b 0
 
 :error
 echo ============================================
 echo   Build failed.
 echo ============================================
+popd
 exit /b 1

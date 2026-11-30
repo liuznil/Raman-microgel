@@ -625,16 +625,135 @@ def interpretation_framework(out: Path, results: Path) -> None:
     save(fig, out, "fig6_interpretation_framework")
 
 
+def validation_framework(out: Path) -> None:
+    """Illustrate target-level grouping and the distinct range-warning split."""
+    fig, ax = plt.subplots(figsize=(W_DOUBLE, 3.6))
+    ax.set_xlim(0, 3)
+    ax.set_ylim(0, 1)
+    ax.axis("off")
+    columns = [
+        (0.04, "Exact-diameter grouping",
+         ["235 spectra; 45 recorded levels", "Same level stays in one fold",
+          "Sample/batch independence unverified"], SEQUENTIAL_COLORS[0]),
+        (1.04, "Prediction tasks",
+         ["Interleaved: 5 outer / 4 inner folds",
+          "Contiguous: 5 outer / 4 inner blocks",
+          "Inner model and view selection"], SEQUENTIAL_COLORS[1]),
+        (2.04, "Warning stress test",
+         ["27 proper-training groups", "9 calibration + 9 test groups",
+          "Boundary and spectral warnings"], SEQUENTIAL_COLORS[2]),
+    ]
+    for x, title, lines, color in columns:
+        ax.add_patch(FancyBboxPatch(
+            (x, 0.16), 0.90, 0.68, boxstyle="round,pad=0.02,rounding_size=0.03",
+            linewidth=1.0, edgecolor=color, facecolor=color, alpha=0.12,
+        ))
+        ax.text(x + 0.45, 0.74, title, ha="center", va="center", weight="bold")
+        for index, line in enumerate(lines):
+            ax.text(x + 0.45, 0.57 - index * 0.14, line, ha="center", va="center",
+                    fontsize=MIN_FONT_PT)
+    for x in (0.95, 1.95):
+        ax.add_patch(FancyArrowPatch(
+            (x, 0.50), (x + 0.08, 0.50), arrowstyle="->",
+            mutation_scale=11, linewidth=1.0, color="#555555",
+        ))
+    ax.text(1.5, 0.04, "Different splits address different questions; no external test set",
+            ha="center", va="bottom", fontsize=MIN_FONT_PT, color="#444444")
+    save(fig, out, "fig9_validation_framework")
+
+
+def nested_group_predictions(out: Path, results: Path) -> None:
+    """Show held-out group-mean predictions from the nested selector."""
+    prediction = pd.read_csv(results / "grouped_regressor_predictions.csv")
+    fig, ax = plt.subplots(figsize=(W_ONE_HALF, 3.5))
+    ax.scatter(prediction["diameter_nm"], prediction["prediction_nm"],
+               color=SEQUENTIAL_COLORS[0], s=23, alpha=0.85)
+    ax.plot([200, 490], [200, 490], "--", color="#666666", linewidth=0.8)
+    ax.set_xlabel("DLS diameter (nm)")
+    ax.set_ylabel("Nested held-out prediction (nm)")
+    ax.text(0.03, 0.97, "45 diameter groups", transform=ax.transAxes,
+            ha="left", va="top")
+    save(fig, out, "fig10_nested_group_predictions")
+
+
+def low_wavenumber_descriptors(out: Path, results: Path) -> None:
+    """Plot illustrative low-wavenumber associations at the diameter-group level."""
+    from scipy.stats import spearmanr
+
+    features = pd.read_csv(results / "low_wavenumber_features.csv")
+    group = features.groupby("diameter_nm", as_index=False).mean()
+    panels = (
+        ("area_raw", "Raw low-region area ($10^6$)", 1e6),
+        ("low_fingerprint_area_ratio", "Low/fingerprint area ratio", 1.0),
+        ("peak_418_area_normalized", "Normalized local area: 418 cm$^{-1}$", 1.0),
+        ("peak_578_area_normalized", "Normalized local area: 578 cm$^{-1}$", 1.0),
+    )
+    fig, axes = plt.subplots(2, 2, figsize=(W_DOUBLE, 5.2))
+    for ax, (name, label, factor), letter in zip(axes.flat, panels, "abcd"):
+        ax.scatter(group["diameter_nm"], group[name] / factor, color=SEQUENTIAL_COLORS[0], s=18, alpha=0.8)
+        rho = spearmanr(group["diameter_nm"], group[name]).statistic
+        ax.text(0.98, 1.04, rf"$\rho$ = {rho:.3f}", transform=ax.transAxes, ha="right", va="bottom")
+        ax.set_xlabel("DLS diameter (nm)")
+        ax.set_ylabel(label)
+        panel_label(ax, letter)
+    save(fig, out, "fig8_low_wavenumber_descriptors")
+
+
+def range_and_applicability(out: Path, results: Path) -> None:
+    """Plot contiguous-range predictions and exploratory warning combinations."""
+    blocked = pd.read_csv(results / "size_range_applicability_predictions.csv")
+    diagnostic = pd.read_csv(results / "spectral_applicability_predictions.csv")
+    fig, axes = plt.subplots(1, 2, figsize=(W_DOUBLE, 3.2))
+    edge = blocked["outside_training_range"].astype(bool)
+    for mask, label, color in (
+        (~edge, "Interior blocks", SEQUENTIAL_COLORS[0]),
+        (edge, "Edge blocks", SEQUENTIAL_COLORS[3]),
+    ):
+        axes[0].scatter(
+            blocked.loc[mask, "diameter_nm"], blocked.loc[mask, "prediction_nm"],
+            s=20, color=color, label=label, alpha=0.85,
+        )
+    axes[0].plot([200, 490], [200, 490], "--", color="#666666", linewidth=0.8)
+    axes[0].set_xlabel("DLS diameter (nm)")
+    axes[0].set_ylabel("Held-out prediction (nm)")
+    axes[0].legend(frameon=False)
+    panel_label(axes[0], "a")
+
+    for spectral, boundary, label, marker, color in (
+        (False, False, "Neither", "o", SEQUENTIAL_COLORS[0]),
+        (False, True, "Boundary only", "s", SEQUENTIAL_COLORS[1]),
+        (True, False, "Spectral only", "^", SEQUENTIAL_COLORS[2]),
+        (True, True, "Both", "D", SEQUENTIAL_COLORS[3]),
+    ):
+        mask = (diagnostic["spectral_warning"] == spectral) & (
+            diagnostic["range_warning_80"] == boundary
+        )
+        axes[1].scatter(
+            diagnostic.loc[mask, "diameter_nm"], diagnostic.loc[mask, "abs_error_nm"],
+            s=23, marker=marker, color=color, label=label, alpha=0.85,
+        )
+    axes[1].axhline(50, color="#666666", linestyle="--", linewidth=0.8)
+    axes[1].set_xlabel("DLS diameter (nm)")
+    axes[1].set_ylabel("Absolute prediction error (nm)")
+    axes[1].legend(
+        title="Exploratory warnings", loc="upper center",
+        bbox_to_anchor=(0.5, -0.25), ncol=2, frameon=False,
+        fontsize=MIN_FONT_PT,
+    )
+    panel_label(axes[1], "b")
+    save(fig, out, "fig7_range_applicability")
+
+
 def graphical_abstract(out: Path, results: Path) -> None:
     """根据计算结果绘制 2.5:1 图形摘要。"""
     import json
 
-    adaptive = pd.read_csv(results / "adaptive_cutoff_nested.csv")
-    row = adaptive.iloc[0]
     inventory = json.loads((results / "dataset_inventory.json").read_text(encoding="utf-8"))
     info = inventory["raw_global"]
-    r2_spans_zero = row["r2_ci_low"] < 0.0 < row["r2_ci_high"]
-    r2_line = f"$R^2$ {row['r2']:.3f}" + ("; 95% CI spans zero" if r2_spans_zero else "")
+    nested = json.loads((results / "grouped_regressor_summary.json").read_text(encoding="utf-8"))
+    blocked = json.loads((results / "size_range_applicability_summary.json").read_text(encoding="utf-8"))
+    intervals = json.loads((results / "range_aware_interval_summary.json").read_text(encoding="utf-8"))
+    warning = intervals["intervals"]["80"]["support_boundary_warning"]
 
     fig, ax = plt.subplots(figsize=GA_SIZE_IN)
     ax.set_xlim(0, 3)
@@ -643,31 +762,31 @@ def graphical_abstract(out: Path, results: Path) -> None:
     columns = [
         (
             0.06,
-            "Grouped Raman\ncomparison",
+            "Validation\nreliability",
             [
-                f"{info['rows']} spectra; {info['target_levels']} sizes",
-                "Diameter-grouped CV",
-                "Compact summaries were competitive",
+                f"{info['rows']} spectra; {info['target_levels']} diameter levels",
+                "Nested diameter-grouped CV",
+                f"RMSE: {nested['nested_selected_model_metrics']['rmse_nm']:.2f} nm",
             ],
             SEQUENTIAL_COLORS[0],
         ),
         (
             1.06,
-            "Predictive result",
+            "Range\ntransfer",
             [
-                "Adaptive contiguous summary",
-                f"Nested cutoff-selection RMSE: {row['rmse_nm']:.2f} nm",
-                r2_line,
+                "Contiguous range holdout",
+                f"RMSE: {blocked['blocked_metrics']['rmse_nm']:.2f} nm",
+                f"Edge RMSE: {blocked['edge_blocks']['rmse_nm']:.2f} nm",
             ],
             SEQUENTIAL_COLORS[1],
         ),
         (
             2.06,
-            "Next experiments",
+            "Applicability\nwarning",
             [
-                "Blank-solvent controls",
-                "Concentration controls",
-                "Independent batches, DLS",
+                "80% interval boundary",
+                f"Outside range flagged: {warning['true_positive']}/18",
+                f"In-range flagged: {warning['false_positive']}/27",
             ],
             SEQUENTIAL_COLORS[2],
         ),
@@ -730,7 +849,7 @@ def graphical_abstract(out: Path, results: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--results", type=Path, default=Path("results"))
-    parser.add_argument("--out", type=Path, default=Path("microgel_raman_figures"))
+    parser.add_argument("--out", type=Path, default=Path("figures"))
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     style()
@@ -740,6 +859,10 @@ def main() -> None:
     size_errors(args.out, args.results)
     stable_bands(args.out, args.results)
     interpretation_framework(args.out, args.results)
+    range_and_applicability(args.out, args.results)
+    validation_framework(args.out)
+    nested_group_predictions(args.out, args.results)
+    low_wavenumber_descriptors(args.out, args.results)
     graphical_abstract(args.out, args.results)
     print(f"Figures written to {args.out.resolve()}")
 
