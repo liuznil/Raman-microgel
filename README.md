@@ -76,8 +76,8 @@ and PDFs are maintained locally and are intentionally excluded from GitHub.
 - `requirements.txt`: Python dependencies used by the scripts.
 - `cv_fold_manifest.json`: committed outer grouped-CV fold mapping.
 - `results/`: generated CSV and JSON analysis results.
-- `figures/`: generated TIFF publication figures and their CSV
-  inputs; PDF renderings are local and excluded from version control.
+- `figures/`: generated figure inputs; TIFF, PNG, and PDF renderings are local
+  and excluded from version control.
 
 ## Analytical Chemistry submission checks
 
