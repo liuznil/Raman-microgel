@@ -179,14 +179,14 @@ def create_toc_graphic() -> None:
     fig.text(0.5, 0.95, "RAMAN MICROGEL SIZING", ha="center", va="top", fontsize=7.2, fontweight="bold", color="#263746")
     fig.text(0.5, 0.055, "Relative spectral shape tracks size; block and container effects need validation", ha="center", fontsize=4.9, color="#4a555d")
     FIGURES.mkdir(parents=True, exist_ok=True)
-    fig.savefig(FIGURES / "TOC_AnalyticalChemistry.png", dpi=600, pad_inches=0)
+    fig.savefig(FIGURES / "TOC_AnalyticalChemistry.pdf", pad_inches=0)
     plt.close(fig)
 
 
 def main() -> None:
     create_main_figure()
     create_toc_graphic()
-    print("Wrote Figure 11 PDF/PNG/TIFF and TOC_AnalyticalChemistry.png")
+    print("Wrote Figure 11 PDF/PNG/TIFF and TOC_AnalyticalChemistry.pdf")
 
 
 if __name__ == "__main__":
