@@ -1,0 +1,139 @@
+{
+  "n_spectra": 235,
+  "n_diameter_groups": 45,
+  "normalization": "Per-spectrum absolute trapezoidal area over 100-800 cm-1; group mean at exact DLS diameter",
+  "scan": {
+    "bin_width_cm-1": 20.0,
+    "permutations": 5000,
+    "multiple_testing": "two-sided permutation max-statistic across all low-wavenumber bins",
+    "seed": 20261209
+  },
+  "bootstrap": {
+    "unit": "diameter groups",
+    "replicates": 3000,
+    "seed": 20261209
+  },
+  "top_associations": [
+    {
+      "left_cm-1": 760.0,
+      "right_cm-1": 780.0,
+      "center_cm-1": 770.0,
+      "spearman_rho": 0.6089591567852436,
+      "maxT_adjusted_p": 0.0007998400319936012
+    },
+    {
+      "left_cm-1": 740.0,
+      "right_cm-1": 760.0,
+      "center_cm-1": 750.0,
+      "spearman_rho": 0.6047430830039527,
+      "maxT_adjusted_p": 0.0007998400319936012
+    },
+    {
+      "left_cm-1": 320.0,
+      "right_cm-1": 340.0,
+      "center_cm-1": 330.0,
+      "spearman_rho": -0.5036890645586297,
+      "maxT_adjusted_p": 0.008398320335932814
+    },
+    {
+      "left_cm-1": 420.0,
+      "right_cm-1": 440.0,
+      "center_cm-1": 430.0,
+      "spearman_rho": 0.46824769433465074,
+      "maxT_adjusted_p": 0.02299540091981604
+    },
+    {
+      "left_cm-1": 340.0,
+      "right_cm-1": 360.0,
+      "center_cm-1": 350.0,
+      "spearman_rho": -0.4649538866930171,
+      "maxT_adjusted_p": 0.02419516096780644
+    },
+    {
+      "left_cm-1": 300.0,
+      "right_cm-1": 320.0,
+      "center_cm-1": 310.0,
+      "spearman_rho": -0.44308300395256917,
+      "maxT_adjusted_p": 0.03779244151169766
+    },
+    {
+      "left_cm-1": 400.0,
+      "right_cm-1": 420.0,
+      "center_cm-1": 410.0,
+      "spearman_rho": 0.3961791831357049,
+      "maxT_adjusted_p": 0.09938012397520496
+    },
+    {
+      "left_cm-1": 720.0,
+      "right_cm-1": 740.0,
+      "center_cm-1": 730.0,
+      "spearman_rho": 0.3606060606060606,
+      "maxT_adjusted_p": 0.1807638472305539
+    },
+    {
+      "left_cm-1": 560.0,
+      "right_cm-1": 580.0,
+      "center_cm-1": 570.0,
+      "spearman_rho": 0.3599472990777339,
+      "maxT_adjusted_p": 0.18156368726254749
+    },
+    {
+      "left_cm-1": 280.0,
+      "right_cm-1": 300.0,
+      "center_cm-1": 290.0,
+      "spearman_rho": -0.34980237154150196,
+      "maxT_adjusted_p": 0.21215756848630274
+    }
+  ],
+  "strongest_predefined_contrasts": [
+    {
+      "feature": "log_ratio:area_568_588_cm-1/area_437_457_cm-1",
+      "spearman_rho": 0.6610013175230567,
+      "bootstrap_ci_low": 0.42962342194136965,
+      "bootstrap_ci_high": 0.7978916965141228
+    },
+    {
+      "feature": "area_568_588_cm-1",
+      "spearman_rho": 0.6575757575757575,
+      "bootstrap_ci_low": 0.4396337842296272,
+      "bootstrap_ci_high": 0.8030669765236083
+    },
+    {
+      "feature": "area_740_760_cm-1",
+      "spearman_rho": 0.6047430830039525,
+      "bootstrap_ci_low": 0.35772937912633146,
+      "bootstrap_ci_high": 0.76785284348866
+    },
+    {
+      "feature": "area_408_428_cm-1",
+      "spearman_rho": 0.5959156785243741,
+      "bootstrap_ci_low": 0.34068863647221775,
+      "bootstrap_ci_high": 0.7590134735573553
+    },
+    {
+      "feature": "log_ratio:area_740_760_cm-1/area_437_457_cm-1",
+      "spearman_rho": 0.5869565217391304,
+      "bootstrap_ci_low": 0.3402136891363777,
+      "bootstrap_ci_high": 0.7560833984656563
+    },
+    {
+      "feature": "log_ratio:area_408_428_cm-1/area_437_457_cm-1",
+      "spearman_rho": 0.5682476943346508,
+      "bootstrap_ci_low": 0.32413492777186925,
+      "bootstrap_ci_high": 0.7485543282868473
+    },
+    {
+      "feature": "log_ratio:area_408_428_cm-1/area_365_385_cm-1",
+      "spearman_rho": 0.47167325428194984,
+      "bootstrap_ci_low": 0.19001655518887917,
+      "bootstrap_ci_high": 0.6961304716629072
+    },
+    {
+      "feature": "area_437_457_cm-1",
+      "spearman_rho": -0.3176548089591567,
+      "bootstrap_ci_low": -0.6015774157010993,
+      "bootstrap_ci_high": -0.0196549808281157
+    }
+  ],
+  "interpretation": "Relative spectral-shape associations are exploratory and do not identify molecular modes or establish causality."
+}

@@ -1,0 +1,135 @@
+{
+  "n_spectra": 235,
+  "n_unique_diameter_groups": 45,
+  "candidate_blocks": 5,
+  "block_size": 47,
+  "block_definition": "Five repeated target-order blocks inferred from row order; no explicit replicate metadata available.",
+  "features_tested_per_block": 24,
+  "maxT_adjusted_tests": 120,
+  "permutations": 5000,
+  "seed": 991,
+  "excluded_nonfinite_features": [],
+  "top_associations": [
+    {
+      "candidate_block": 2,
+      "feature": "peak_418_area_normalized",
+      "spearman_rho": 0.6849802371541505,
+      "maxT_adjusted_p": 0.0001999600079984003
+    },
+    {
+      "candidate_block": 2,
+      "feature": "peak_578_area_normalized",
+      "spearman_rho": 0.6322793148880105,
+      "maxT_adjusted_p": 0.0007998400319936012
+    },
+    {
+      "candidate_block": 2,
+      "feature": "peak_750_area_normalized",
+      "spearman_rho": 0.6317523056653491,
+      "maxT_adjusted_p": 0.0007998400319936012
+    },
+    {
+      "candidate_block": 1,
+      "feature": "spread",
+      "spearman_rho": 0.5857707509881422,
+      "maxT_adjusted_p": 0.002599480103979204
+    },
+    {
+      "candidate_block": 0,
+      "feature": "peak_418_area_normalized",
+      "spearman_rho": 0.5728590250329382,
+      "maxT_adjusted_p": 0.0033993201359728054
+    },
+    {
+      "candidate_block": 0,
+      "feature": "peak_750_area_normalized",
+      "spearman_rho": 0.5694334650856391,
+      "maxT_adjusted_p": 0.004399120175964807
+    },
+    {
+      "candidate_block": 0,
+      "feature": "peak_578_area_normalized",
+      "spearman_rho": 0.5633728590250329,
+      "maxT_adjusted_p": 0.00599880023995201
+    },
+    {
+      "candidate_block": 0,
+      "feature": "spread",
+      "spearman_rho": 0.5623188405797099,
+      "maxT_adjusted_p": 0.0061987602479504095
+    },
+    {
+      "candidate_block": 1,
+      "feature": "peak_447_area_raw",
+      "spearman_rho": -0.554018445322793,
+      "maxT_adjusted_p": 0.008998200359928014
+    },
+    {
+      "candidate_block": 0,
+      "feature": "low_fingerprint_area_ratio",
+      "spearman_rho": 0.544927536231884,
+      "maxT_adjusted_p": 0.011197760447910418
+    },
+    {
+      "candidate_block": 0,
+      "feature": "area_normalized",
+      "spearman_rho": 0.5433465085638998,
+      "maxT_adjusted_p": 0.012397520495900819
+    },
+    {
+      "candidate_block": 1,
+      "feature": "peak_578_area_normalized",
+      "spearman_rho": 0.5428194993412384,
+      "maxT_adjusted_p": 0.01279744051189762
+    },
+    {
+      "candidate_block": 1,
+      "feature": "baseline_curvature_raw",
+      "spearman_rho": 0.5387351778656126,
+      "maxT_adjusted_p": 0.014397120575884824
+    },
+    {
+      "candidate_block": 1,
+      "feature": "peak_418_area_normalized",
+      "spearman_rho": 0.5361001317523056,
+      "maxT_adjusted_p": 0.014597080583883223
+    },
+    {
+      "candidate_block": 1,
+      "feature": "peak_750_area_normalized",
+      "spearman_rho": 0.5343873517786562,
+      "maxT_adjusted_p": 0.015796840631873626
+    },
+    {
+      "candidate_block": 0,
+      "feature": "peak_447_fwhm",
+      "spearman_rho": -0.5325428194993412,
+      "maxT_adjusted_p": 0.016596680663867228
+    },
+    {
+      "candidate_block": 1,
+      "feature": "area_raw",
+      "spearman_rho": -0.5296442687747035,
+      "maxT_adjusted_p": 0.01839632073585283
+    },
+    {
+      "candidate_block": 1,
+      "feature": "peak_447_fwhm",
+      "spearman_rho": -0.5272727272727272,
+      "maxT_adjusted_p": 0.01919616076784643
+    },
+    {
+      "candidate_block": 0,
+      "feature": "peak_375_area_normalized",
+      "spearman_rho": 0.5126482213438734,
+      "maxT_adjusted_p": 0.028994201159768047
+    },
+    {
+      "candidate_block": 3,
+      "feature": "peak_418_area_normalized",
+      "spearman_rho": 0.4806324110671936,
+      "maxT_adjusted_p": 0.0627874425114977
+    }
+  ],
+  "caveat": "This exploratory scan reuses the benchmark and derived features; maxT controls this scan only, not earlier project-wide feature exploration. Block-wise p values are not independent replication."
+}

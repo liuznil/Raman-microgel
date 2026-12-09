@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the archived release."
+type: software
+title: "Raman-based microgel size regression under grouped validation: spectral representations and range applicability"
+version: v8.0.1
+authors:
+  - family-names: Liu
+    given-names: Zhao
+    orcid: "https://orcid.org/0009-0008-0757-1398"
+doi: 10.5281/zenodo.24688178
+url: "https://github.com/liuznil/Raman-microgel"
+repository-code: "https://github.com/liuznil/Raman-microgel"
+abstract: >-
+  Reproducible grouped-validation analyses of Raman-based microgel size
+  association, spectral representations, range transfer, and exploratory
+  measurement-block diagnostics.
+keywords:
+  - Raman spectroscopy
+  - microgel
+  - grouped validation
+  - spectral regression
+  - range applicability

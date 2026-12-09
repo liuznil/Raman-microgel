@@ -24,3 +24,14 @@ novelty_statement.txt
 
 # Local notes and temporary files
 000.txt
+tmp/
+
+# Local submission and manuscript materials
+.miktex-userdata/
+.miktex-userconfig/
+.miktex-userinstall/
+*AnalyticalChemistry*.txt
+supporting_code*.zip
+supporting_code*.txt
+figures/TOC_*.png
+figures/*.png

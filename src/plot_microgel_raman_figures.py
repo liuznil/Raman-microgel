@@ -80,9 +80,12 @@ def style() -> None:
     )
 
 
-def save(fig: plt.Figure, out: Path, stem: str) -> None:
+def save(
+    fig: plt.Figure, out: Path, stem: str,
+    tight_layout_rect: tuple[float, float, float, float] | None = None,
+) -> None:
     """输出矢量 PDF 和 LZW 压缩 TIFF。"""
-    fig.tight_layout()
+    fig.tight_layout(rect=tight_layout_rect)
     fig.savefig(out / f"{stem}.pdf", bbox_inches="tight")
     fig.savefig(
         out / f"{stem}.tiff",
@@ -159,36 +162,36 @@ def grouped_bin_bootstrap(
     n_bootstrap: int = 1000,
     random_state: int = 123,
 ) -> pd.DataFrame:
-    """在各粒径区间内按粒径组 bootstrap 条件误差。"""
+    """在各粒径区间和模型内按粒径组 bootstrap 条件误差。"""
     rng = np.random.default_rng(random_state)
     rows = []
-    for size_bin, subset in residuals.groupby("size_bin", observed=True, sort=False):
+    for (model, size_bin), subset in residuals.groupby(
+        ["model", "size_bin"], observed=True, sort=False
+    ):
         subset = subset.reset_index(drop=True)
         targets = subset["target_nm"].to_numpy()
         residual = subset["residual_nm"].to_numpy()
         groups = np.unique(targets)
         group_indices = {group: np.flatnonzero(targets == group) for group in groups}
-        rmse_draws = np.empty(n_bootstrap)
-        bias_draws = np.empty(n_bootstrap)
+        draws = np.empty((n_bootstrap, 2))
         for draw in range(n_bootstrap):
             sampled = rng.choice(groups, size=len(groups), replace=True)
             indices = np.concatenate([group_indices[group] for group in sampled])
-            rmse_draws[draw] = np.sqrt(np.mean(np.square(residual[indices])))
-            bias_draws[draw] = residual[indices].mean()
-        rmse_low, rmse_high = percentile_interval(rmse_draws)
-        bias_low, bias_high = percentile_interval(bias_draws)
-        rows.append(
-            {
-                "size_bin": size_bin,
-                "n_spectra": len(subset),
-                "n_diameter_groups": len(groups),
-                "rmse_ci_low": rmse_low,
-                "rmse_ci_high": rmse_high,
-                "bias_ci_low": bias_low,
-                "bias_ci_high": bias_high,
-                "n_bootstrap": n_bootstrap,
-            }
-        )
+            draws[draw, 0] = np.sqrt(np.mean(np.square(residual[indices])))
+            draws[draw, 1] = residual[indices].mean()
+        rmse_low, rmse_high = percentile_interval(draws[:, 0])
+        bias_low, bias_high = percentile_interval(draws[:, 1])
+        rows.append({
+            "model": model,
+            "size_bin": size_bin,
+            "n_spectra": len(subset),
+            "n_diameter_groups": len(groups),
+            "rmse_ci_low": rmse_low,
+            "rmse_ci_high": rmse_high,
+            "bias_ci_low": bias_low,
+            "bias_ci_high": bias_high,
+            "n_bootstrap": n_bootstrap,
+        })
     return pd.DataFrame(rows)
 
 
@@ -372,31 +375,31 @@ def masking(out: Path, results: Path) -> None:
 def size_errors(out: Path, results: Path) -> None:
     data = pd.read_csv(results / "adaptive_size_bin_comparison.csv")
     residual_frame = pd.read_csv(results / "adaptive_nested_predictions.csv")
-    residuals = residual_frame.rename(
-        columns={"adaptive_residual_nm": "residual_nm"}
-    )[["size_bin", "target_nm", "residual_nm"]]
-    residuals["abs_error_nm"] = residuals["residual_nm"].abs()
-    residuals["view"] = "adaptive"
+    residuals = pd.concat([
+        residual_frame[["size_bin", "target_nm", "adaptive_residual_nm"]]
+        .rename(columns={"adaptive_residual_nm": "residual_nm"})
+        .assign(model="Adaptive PLS"),
+        residual_frame[["size_bin", "target_nm", "dummy_residual_nm"]]
+        .rename(columns={"dummy_residual_nm": "residual_nm"})
+        .assign(model="Mean-only baseline"),
+    ], ignore_index=True)
     interval = grouped_bin_bootstrap(residuals)
     interval.to_csv(out / "fig4_size_bin_bootstrap_intervals.csv", index=False)
-    adaptive = data[data["model"] == "adaptive"].merge(
-        interval[
-            [
-                "size_bin",
-                "rmse_ci_low",
-                "rmse_ci_high",
-                "bias_ci_low",
-                "bias_ci_high",
-            ]
-        ],
-        on="size_bin",
+    summary = data.copy()
+    summary["plot_model"] = summary["model"].map(
+        {"adaptive": "Adaptive PLS", "dummy": "Mean-only baseline"}
     )
-    dummy = data[data["model"] == "dummy"]
-    fig, axes = plt.subplots(1, 2, figsize=(W_DOUBLE, 3.2), sharey=True)
-    y = np.arange(len(adaptive))
+    summary = summary.merge(
+        interval[["model", "size_bin", "rmse_ci_low", "rmse_ci_high",
+                  "bias_ci_low", "bias_ci_high"]].rename(columns={"model": "plot_model"}),
+        on=["plot_model", "size_bin"], how="left",
+    )
+    bins = summary[summary["plot_model"] == "Adaptive PLS"]
+    fig, axes = plt.subplots(1, 2, figsize=(W_DOUBLE, 3.7), sharey=True)
+    y = np.arange(len(bins))
     labels = []
     for value, n_spectra, n_groups in zip(
-        adaptive["size_bin"], adaptive["n_spectra"], adaptive["n_diameter_groups"]
+        bins["size_bin"], bins["n_spectra"], bins["n_diameter_groups"]
     ):
         interval_label = str(value).replace("small_<300", "≤300 nm")
         interval_label = interval_label.replace("mid_300_380", "300–380 nm")
@@ -404,69 +407,54 @@ def size_errors(out: Path, results: Path) -> None:
         interval_label = interval_label.replace("very_large_>430", ">430 nm")
         labels.append(f"{interval_label}  ({n_groups} groups; {n_spectra} spectra)")
 
-    bar_height = 0.30
-    axes[0].barh(y - bar_height / 2, adaptive["rmse_nm"], color=SEQUENTIAL_COLORS[0],
-                 height=bar_height, label="Adaptive")
-    axes[0].barh(y + bar_height / 2, dummy["rmse_nm"], color=SEQUENTIAL_COLORS[3],
-                 height=bar_height, label="Dummy")
-    axes[0].errorbar(
-        adaptive["rmse_nm"],
-        y - bar_height / 2,
-        xerr=np.vstack(
-            [            adaptive["rmse_nm"] - adaptive["rmse_ci_low"], adaptive["rmse_ci_high"] - adaptive["rmse_nm"]]
-        ),
-        fmt="none",
-        ecolor="#222222",
-        capsize=3,
-        linewidth=0.9,
-    )
+    offset = 0.16
+    model_styles = {
+        "Adaptive PLS": (SEQUENTIAL_COLORS[0], "o", -offset),
+        "Mean-only baseline": (SEQUENTIAL_COLORS[3], "s", offset),
+    }
+    for model, (color, marker, dy) in model_styles.items():
+        subset = summary[summary["plot_model"] == model]
+        axes[0].errorbar(
+            subset["rmse_nm"], y + dy,
+            xerr=np.vstack([
+                subset["rmse_nm"] - subset["rmse_ci_low"],
+                subset["rmse_ci_high"] - subset["rmse_nm"],
+            ]),
+            fmt=marker, color=color, ecolor=color, capsize=2.5,
+            markersize=4, linewidth=1.0, label=model,
+        )
     axes[0].set_ylabel("DLS diameter interval")
     panel_label(axes[0], "(a)")
-    axes[0].set_xlim(0, float(adaptive["rmse_ci_high"].max()) + 16)
+    axes[0].set_xlim(0, float(summary["rmse_ci_high"].max()) + 10)
     axes[0].set_xlabel("RMSE (nm)")
     axes[0].set_yticks(y, labels)
-    for yi, value in zip(y - bar_height / 2, adaptive["rmse_nm"]):
-        axes[0].text(
-            value - 3.5,
-            yi + 0.17,
-            f"{value:.1f}",
-            ha="right",
-            va="center",
-            color="white",
-            fontsize=MIN_FONT_PT,
-        )
-
     axes[1].axvline(0, color="black", linewidth=0.8)
-    axes[1].errorbar(
-        adaptive["bias_nm"],
-        y,
-        xerr=np.vstack(
-            [            adaptive["bias_nm"] - adaptive["bias_ci_low"], adaptive["bias_ci_high"] - adaptive["bias_nm"]]
-        ),
-        fmt="o-",
-        color=SEQUENTIAL_COLORS[3],
-        ecolor="#222222",
-        capsize=3,
-        linewidth=1.2,
-        markersize=5,
-    )
+    for model, (color, marker, dy) in model_styles.items():
+        subset = summary[summary["plot_model"] == model]
+        axes[1].errorbar(
+            subset["bias_nm"], y + dy,
+            xerr=np.vstack([
+                subset["bias_nm"] - subset["bias_ci_low"],
+                subset["bias_ci_high"] - subset["bias_nm"],
+            ]),
+            fmt=marker, color=color, ecolor=color, capsize=2.5,
+            linewidth=1.0, markersize=4,
+        )
     panel_label(axes[1], "(b)")
     axes[1].set_xlabel("Signed bias (nm)")
-    axes[1].set_xlim(float(adaptive["bias_ci_low"].min()) - 18, float(adaptive["bias_ci_high"].max()) + 18)
+    axes[1].set_xlim(float(summary["bias_ci_low"].min()) - 12, float(summary["bias_ci_high"].max()) + 12)
     axes[1].tick_params(axis="y", left=False, labelleft=False)
-    for i, (value, low, high) in enumerate(
-        zip(adaptive["bias_nm"], adaptive["bias_ci_low"], adaptive["bias_ci_high"])
-    ):
-        axes[1].text(
-            high + 3 if value >= 0 else low - 3,
-            i,
-            f"{value:+.1f}",
-            ha="left" if value >= 0 else "right",
-            va="center",
-            fontsize=MIN_FONT_PT,
-        )
-    axes[0].invert_yaxis()
-    axes[0].legend(frameon=False, loc="lower right")
+    for ax in axes:
+        ax.grid(axis="x", color="#dddddd", linewidth=0.45, zorder=0)
+        ax.set_ylim(len(bins) - 0.5, -0.5)
+    legend_handles = [
+        Line2D([], [], color=color, marker=marker, linestyle="None", markersize=5,
+               label=model)
+        for model, (color, marker, _) in model_styles.items()
+    ]
+    axes[0].legend(legend_handles, [h.get_label() for h in legend_handles],
+                   loc="upper left", frameon=False, fontsize=MIN_FONT_PT)
+    axes[1].set_xlabel("Signed bias (nm; + = overprediction)")
     save(fig, out, "fig4_size_interval_errors")
 
 

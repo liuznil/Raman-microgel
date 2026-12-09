@@ -1,6 +1,6 @@
 # Raman-microgel
 
-Reproducible analysis code and manuscript source for the study of Raman spectral
+Reproducible analysis code and generated results for the study of Raman spectral
 representations and microgel particle-size association.
 
 ## Scope
@@ -21,11 +21,12 @@ The repository is intended for representation comparison and interpretable
 hypothesis generation. It does not claim that low-wavenumber importance proves a
 specific phonon, scattering, or collective-mode mechanism.
 
-The manuscript, “Raman Spectroscopy for Microgel Size Regression: A
-Grouped-Validation Audit of Spectral Representations and Applicability Limits,”
-is being prepared for *Analytica Chimica Acta* as a benchmark-validation study.
-Its claims are limited to grouped predictive association and explicitly separate
-model-selection results from physical interpretation.
+The current analysis treats the open benchmark as a measurement-science case
+study. It reports moderate interpolation association, weaker contiguous-range
+transfer, comparable prediction from a very-smooth continuum, and exploratory
+spectral-shape/block associations that require independent controlled
+validation. Submission manuscripts, cover letters, checklists, review archives,
+and PDFs are maintained locally and are intentionally excluded from GitHub.
 
 ## Contents
 
@@ -57,27 +58,36 @@ model-selection results from physical interpretation.
 - `src/explore_low_wavenumber_features.py`: post-hoc signed low-region area, moments,
   low/fingerprint ratio, AsLS continuum derivatives and local-window peak
   descriptors with nested grouped and contiguous-range evaluation.
+- `src/explore_size_associations.py`: multiple-testing-controlled scan of
+  area-normalized low-wavenumber bands and local peak-area ratios against exact
+  DLS size groups, with group-bootstrap uncertainty for prespecified contrasts.
+- `src/explore_spectral_size_branches.py`: exploratory unsupervised check of the
+  published two-cluster spectral structure and within-cluster size associations
+  across raw, rubber-band, SNV, and fingerprint representations.
+- `src/explore_repeat_feature_consistency.py`: checks whether existing local
+  spectral descriptors retain size association across repeated target-order
+  blocks, with max-statistic adjustment across descriptors and blocks.
 - `src/plot_microgel_raman_figures.py`: publication figure generation.
-- `src/test_*.py`: focused tests; `src/build.bat` compiles local manuscript files.
-- The main manuscript source is `microgel_ACA.tex`. Manuscript and submission
-  materials, including LaTeX sources, cover letter, editable highlights, novelty
-  statement, and compiled PDFs, are maintained locally and excluded from version
-  control.
+- `src/plot_measurement_block_diagnostics.py`: repeated-block diagnostics and
+  a separate local Table of Contents graphic.
+- `src/test_*.py`: focused tests; `build.bat` compiles local manuscript files.
+- `CITATION.cff`: citation metadata for the software repository and Zenodo
+  archive.
 - `requirements.txt`: Python dependencies used by the scripts.
 - `cv_fold_manifest.json`: committed outer grouped-CV fold mapping.
 - `results/`: generated CSV and JSON analysis results.
 - `figures/`: generated TIFF publication figures and their CSV
   inputs; PDF renderings are local and excluded from version control.
 
-## ACA submission checks
+## Analytical Chemistry submission checks
 
-The manuscript uses the journal's Background, Results, and Significance abstract
-structure and stays below the 250-word maximum. It has 6 English keywords and
-5 highlights (each no longer than 85 characters); ACA encourages 3--5 highlights.
-The editable highlights and supplementary files are maintained locally. The
-[ACA Guide for Authors](https://www.sciencedirect.com/journal/analytica-chimica-acta/publish/guide-for-authors)
-specifies 1--7 English keywords and a 250-word abstract maximum, and encourages
-3--5 highlights of up to 85 characters each.
+The manuscript follows the journal's current structure: informative title,
+unheaded opening introduction, unnumbered section hierarchy, a single-paragraph
+abstract, embedded figures/tables, complete references, and separate
+Supporting Information. Submission-only files are not versioned. See the
+[ACS author guidelines](https://researcher-resources.acs.org/publish/author_guidelines?coden=ancham)
+and [journal scope](https://pubs.acs.org/page/ancham/about.html) before
+submission.
 
 ## Data and execution
 
@@ -96,12 +106,18 @@ python src\explore_size_range_applicability.py
 python src\explore_range_aware_intervals.py
 python src\explore_spectral_applicability.py
 python src\explore_low_wavenumber_features.py
+python src\explore_size_associations.py
+python src\explore_spectral_size_branches.py
+python src\explore_repeat_feature_consistency.py
 python src\plot_microgel_raman_figures.py --results results --out figures
+python src\plot_measurement_block_diagnostics.py
 ```
 
 Run focused tests with `python -m unittest discover -s src -p "test_*.py"`.
-When the local submission files and a LaTeX installation are available, build
-the manuscript, supplementary information, and cover letter with `src\build.bat`.
+When the ignored local submission files and a LaTeX installation are available,
+build the manuscript, supplementary information, and cover letter with
+`.\build.bat`. The script does not create any tracked manuscript source and all
+generated PDFs remain local.
 
 The spectral diagnostic depends on the interval prediction and selection CSVs.
 It reconstructs their proper-training/calibration split and verifies the fitted
@@ -130,8 +146,22 @@ one standard error of the best inner RMSE, the smallest cutoff is selected.
 A different fold manifest can be selected with `--fold-manifest`.
 
 The scripts write validation tables and figures to the selected output
-directories. Do not commit raw data, credentials, virtual environments, or
-LaTeX build artifacts or manuscript source files.
+directories. Do not commit raw data, credentials, virtual environments, local
+submission materials, or LaTeX build artifacts.
+
+## Related work
+
+The project software archive is:
+
+Liu, Z. (2026). *Raman-based microgel size regression under grouped validation:
+spectral representations and range applicability* (Version v8.0.1)
+[Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24688178
+
+The manuscript discussion also contextualizes transfer limits against:
+
+Liu, Z., Chen, Y., Dong, C., and Zhang, M. (2026). Prediction of global Raman
+spectral features in minerals from structure and composition. *Physical
+Chemistry Chemical Physics*. https://doi.org/10.1039/D6CP03858A
 
 ## Data provenance
 

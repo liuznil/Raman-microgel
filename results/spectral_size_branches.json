@@ -1,0 +1,455 @@
+{
+  "question": "Does an unsupervised two-cluster partition of normalized spectral shape reveal distinct size branches?",
+  "method": "Per-spectrum mean-center and unit-L2 normalize; PCA; k-means on standardized first five PCs (k=2); summarize size-vs-PC Spearman within each cluster after collapsing exact-size replicates.",
+  "views": [
+    {
+      "view": "raw_global",
+      "n_spectra": 235,
+      "explained_variance_first_8": [
+        0.4858448614412096,
+        0.32591861090121693,
+        0.0806554264625633,
+        0.041047591823365225,
+        0.03482199587959623,
+        0.006946635034494864,
+        0.004385046594339448,
+        0.0017041850304175613
+      ],
+      "silhouette_k2": 0.44452490280192114,
+      "cluster_size_associations": [
+        {
+          "cluster": 0,
+          "n_spectra": 31,
+          "n_sizes": 30,
+          "size_min_nm": 208.0,
+          "size_max_nm": 458.0,
+          "rho_size_pc1": -0.5835372636262514,
+          "rho_size_pc2": 0.6903225806451613
+        },
+        {
+          "cluster": 1,
+          "n_spectra": 204,
+          "n_sizes": 45,
+          "size_min_nm": 208.0,
+          "size_max_nm": 483.0,
+          "rho_size_pc1": 0.2341238471673254,
+          "rho_size_pc2": 0.011594202898550723
+        }
+      ]
+    },
+    {
+      "view": "rubberband_global",
+      "n_spectra": 235,
+      "explained_variance_first_8": [
+        0.4856352015092605,
+        0.3265909123069128,
+        0.08016509389730275,
+        0.040877501013205066,
+        0.03486901694015032,
+        0.0070151347480884455,
+        0.0044134017282251616,
+        0.0017895171774419227
+      ],
+      "silhouette_k2": 0.444315506642005,
+      "cluster_size_associations": [
+        {
+          "cluster": 0,
+          "n_spectra": 204,
+          "n_sizes": 45,
+          "size_min_nm": 208.0,
+          "size_max_nm": 483.0,
+          "rho_size_pc1": 0.23557312252964427,
+          "rho_size_pc2": 0.0077733860342555985
+        },
+        {
+          "cluster": 1,
+          "n_spectra": 31,
+          "n_sizes": 30,
+          "size_min_nm": 208.0,
+          "size_max_nm": 458.0,
+          "rho_size_pc1": -0.589321468298109,
+          "rho_size_pc2": 0.692992213570634
+        }
+      ]
+    },
+    {
+      "view": "snv_global",
+      "n_spectra": 235,
+      "explained_variance_first_8": [
+        0.4856019305403697,
+        0.3265803519654526,
+        0.08017111259169382,
+        0.040863157902388765,
+        0.03486533859966631,
+        0.007014410287434522,
+        0.004464660850076822,
+        0.001786541530498357
+      ],
+      "silhouette_k2": 0.4443019183711827,
+      "cluster_size_associations": [
+        {
+          "cluster": 0,
+          "n_spectra": 204,
+          "n_sizes": 45,
+          "size_min_nm": 208.0,
+          "size_max_nm": 483.0,
+          "rho_size_pc1": 0.23557312252964427,
+          "rho_size_pc2": 0.006192358366271408
+        },
+        {
+          "cluster": 1,
+          "n_spectra": 31,
+          "n_sizes": 30,
+          "size_min_nm": 208.0,
+          "size_max_nm": 458.0,
+          "rho_size_pc1": -0.589321468298109,
+          "rho_size_pc2": 0.692992213570634
+        }
+      ]
+    },
+    {
+      "view": "raw_fingerprint",
+      "n_spectra": 235,
+      "explained_variance_first_8": [
+        0.7098799835244398,
+        0.2124585167294578,
+        0.0619813505383244,
+        0.0057707973017852585,
+        0.002495837138022646,
+        0.0012410389413715635,
+        0.0008344605526521722,
+        0.00048755707769840333
+      ],
+      "silhouette_k2": 0.4194972918536922,
+      "cluster_size_associations": [
+        {
+          "cluster": 0,
+          "n_spectra": 205,
+          "n_sizes": 45,
+          "size_min_nm": 208.0,
+          "size_max_nm": 483.0,
+          "rho_size_pc1": -0.28919631093544135,
+          "rho_size_pc2": 0.419631093544137
+        },
+        {
+          "cluster": 1,
+          "n_spectra": 30,
+          "n_sizes": 30,
+          "size_min_nm": 208.0,
+          "size_max_nm": 458.0,
+          "rho_size_pc1": -0.4758620689655172,
+          "rho_size_pc2": 0.4197997775305895
+        }
+      ]
+    }
+  ],
+  "partition_stability_vs_raw_global": [
+    {
+      "view_a": "raw_global",
+      "view_b": "rubberband_global",
+      "adjusted_rand_index": 1.0
+    },
+    {
+      "view_a": "raw_global",
+      "view_b": "snv_global",
+      "adjusted_rand_index": 1.0
+    },
+    {
+      "view_a": "raw_global",
+      "view_b": "raw_fingerprint",
+      "adjusted_rand_index": 0.9757385559338163
+    }
+  ],
+  "latent_score_scan": {
+    "tested": "Spearman association of diameter with each of first 8 unsupervised PCs in each of 5 repeated-target-order blocks",
+    "permutations": 5000,
+    "maxT_adjusted_for": 40,
+    "top_associations": [
+      {
+        "cycle_index_candidate": 0,
+        "pc": 2,
+        "spearman_rho": 0.5940711462450592,
+        "maxT_adjusted_p": 0.0007998400319936012
+      },
+      {
+        "cycle_index_candidate": 2,
+        "pc": 3,
+        "spearman_rho": 0.5245059288537549,
+        "maxT_adjusted_p": 0.007798440311937612
+      },
+      {
+        "cycle_index_candidate": 1,
+        "pc": 2,
+        "spearman_rho": 0.5217391304347826,
+        "maxT_adjusted_p": 0.008798240351929614
+      },
+      {
+        "cycle_index_candidate": 3,
+        "pc": 2,
+        "spearman_rho": 0.5184453227931489,
+        "maxT_adjusted_p": 0.010597880423915218
+      },
+      {
+        "cycle_index_candidate": 0,
+        "pc": 1,
+        "spearman_rho": -0.4864295125164689,
+        "maxT_adjusted_p": 0.02539492101579684
+      },
+      {
+        "cycle_index_candidate": 2,
+        "pc": 8,
+        "spearman_rho": 0.4723320158102767,
+        "maxT_adjusted_p": 0.03679264147170566
+      },
+      {
+        "cycle_index_candidate": 3,
+        "pc": 6,
+        "spearman_rho": 0.46653491436100136,
+        "maxT_adjusted_p": 0.04339132173565287
+      },
+      {
+        "cycle_index_candidate": 1,
+        "pc": 3,
+        "spearman_rho": 0.4453227931488801,
+        "maxT_adjusted_p": 0.0653869226154769
+      },
+      {
+        "cycle_index_candidate": 4,
+        "pc": 3,
+        "spearman_rho": 0.4225296442687747,
+        "maxT_adjusted_p": 0.10557888422315537
+      },
+      {
+        "cycle_index_candidate": 0,
+        "pc": 3,
+        "spearman_rho": 0.4214756258234519,
+        "maxT_adjusted_p": 0.10937812437512498
+      }
+    ]
+  },
+  "replicate_block_band_consistency": {
+    "features": [
+      "area_740_760",
+      "area_568_588",
+      "area_437_457",
+      "log_area_ratio_568_588_to_437_457"
+    ],
+    "permutations": 5000,
+    "maxT_adjusted_for": 20,
+    "results": [
+      {
+        "cycle_index_candidate": 1,
+        "feature": "log_area_ratio_568_588_to_437_457",
+        "spearman_rho": 0.7200263504611333,
+        "maxT_adjusted_p": 0.0001999600079984003
+      },
+      {
+        "cycle_index_candidate": 2,
+        "feature": "log_area_ratio_568_588_to_437_457",
+        "spearman_rho": 0.7019762845849802,
+        "maxT_adjusted_p": 0.0001999600079984003
+      },
+      {
+        "cycle_index_candidate": 3,
+        "feature": "log_area_ratio_568_588_to_437_457",
+        "spearman_rho": 0.6617918313570486,
+        "maxT_adjusted_p": 0.0001999600079984003
+      },
+      {
+        "cycle_index_candidate": 2,
+        "feature": "area_740_760",
+        "spearman_rho": 0.6347826086956522,
+        "maxT_adjusted_p": 0.0001999600079984003
+      },
+      {
+        "cycle_index_candidate": 1,
+        "feature": "area_568_588",
+        "spearman_rho": 0.6198945981554679,
+        "maxT_adjusted_p": 0.0001999600079984003
+      },
+      {
+        "cycle_index_candidate": 0,
+        "feature": "log_area_ratio_568_588_to_437_457",
+        "spearman_rho": 0.6100131752305663,
+        "maxT_adjusted_p": 0.0001999600079984003
+      },
+      {
+        "cycle_index_candidate": 0,
+        "feature": "area_437_457",
+        "spearman_rho": -0.600790513833992,
+        "maxT_adjusted_p": 0.0003999200159968006
+      },
+      {
+        "cycle_index_candidate": 1,
+        "feature": "area_740_760",
+        "spearman_rho": 0.5895915678524373,
+        "maxT_adjusted_p": 0.0005998800239952009
+      },
+      {
+        "cycle_index_candidate": 0,
+        "feature": "area_740_760",
+        "spearman_rho": 0.5408432147562582,
+        "maxT_adjusted_p": 0.0021995600879824036
+      },
+      {
+        "cycle_index_candidate": 0,
+        "feature": "area_568_588",
+        "spearman_rho": 0.523847167325428,
+        "maxT_adjusted_p": 0.003599280143971206
+      },
+      {
+        "cycle_index_candidate": 3,
+        "feature": "area_740_760",
+        "spearman_rho": 0.46495388669301707,
+        "maxT_adjusted_p": 0.01979604079184163
+      },
+      {
+        "cycle_index_candidate": 1,
+        "feature": "area_437_457",
+        "spearman_rho": -0.44953886693017125,
+        "maxT_adjusted_p": 0.02959408118376325
+      },
+      {
+        "cycle_index_candidate": 2,
+        "feature": "area_568_588",
+        "spearman_rho": 0.3960474308300394,
+        "maxT_adjusted_p": 0.09218156368726255
+      },
+      {
+        "cycle_index_candidate": 4,
+        "feature": "log_area_ratio_568_588_to_437_457",
+        "spearman_rho": 0.37760210803689065,
+        "maxT_adjusted_p": 0.1265746850629874
+      },
+      {
+        "cycle_index_candidate": 3,
+        "feature": "area_568_588",
+        "spearman_rho": 0.3573122529644268,
+        "maxT_adjusted_p": 0.17456508698260348
+      },
+      {
+        "cycle_index_candidate": 4,
+        "feature": "area_740_760",
+        "spearman_rho": 0.2852437417654809,
+        "maxT_adjusted_p": 0.45650869826034796
+      },
+      {
+        "cycle_index_candidate": 4,
+        "feature": "area_437_457",
+        "spearman_rho": -0.23056653491436097,
+        "maxT_adjusted_p": 0.7350529894021196
+      },
+      {
+        "cycle_index_candidate": 4,
+        "feature": "area_568_588",
+        "spearman_rho": 0.1540184453227931,
+        "maxT_adjusted_p": 0.9706058788242351
+      },
+      {
+        "cycle_index_candidate": 3,
+        "feature": "area_437_457",
+        "spearman_rho": -0.11884057971014496,
+        "maxT_adjusted_p": 0.9964007198560288
+      },
+      {
+        "cycle_index_candidate": 2,
+        "feature": "area_437_457",
+        "spearman_rho": 0.03162055335968378,
+        "maxT_adjusted_p": 1.0
+      }
+    ]
+  },
+  "row_order_diagnostic": {
+    "candidate_block_size": 47,
+    "five_blocks_have_identical_target_order": true,
+    "blockwise_cluster_and_size_associations": [
+      {
+        "cycle_index_candidate": 0,
+        "target_order_matches_first_block": true,
+        "cluster0_count": 30,
+        "cluster1_count": 17,
+        "n_unique_diameter_groups": 45,
+        "spearman_size_by_pc": {
+          "pc1": -0.48642951251646893,
+          "pc2": 0.5940711462450593,
+          "pc3": 0.4214756258234519,
+          "pc4": -0.2559947299077734,
+          "pc5": 0.3438735177865613,
+          "pc6": -0.00039525691699604737,
+          "pc7": 0.15599472990777336,
+          "pc8": 0.3971014492753623
+        }
+      },
+      {
+        "cycle_index_candidate": 1,
+        "target_order_matches_first_block": true,
+        "cluster0_count": 0,
+        "cluster1_count": 47,
+        "n_unique_diameter_groups": 45,
+        "spearman_size_by_pc": {
+          "pc1": -0.13109354413702237,
+          "pc2": 0.5217391304347825,
+          "pc3": 0.44532279314888007,
+          "pc4": -0.3801054018445322,
+          "pc5": 0.38985507246376805,
+          "pc6": 0.29683794466403157,
+          "pc7": 0.052700922266139656,
+          "pc8": 0.35283267457180495
+        }
+      },
+      {
+        "cycle_index_candidate": 2,
+        "target_order_matches_first_block": true,
+        "cluster0_count": 0,
+        "cluster1_count": 47,
+        "n_unique_diameter_groups": 45,
+        "spearman_size_by_pc": {
+          "pc1": -0.09169960474308299,
+          "pc2": 0.3541501976284585,
+          "pc3": 0.5245059288537549,
+          "pc4": -0.3085638998682476,
+          "pc5": 0.09525691699604742,
+          "pc6": 0.060737812911725954,
+          "pc7": 0.40790513833992087,
+          "pc8": 0.4723320158102766
+        }
+      },
+      {
+        "cycle_index_candidate": 3,
+        "target_order_matches_first_block": true,
+        "cluster0_count": 0,
+        "cluster1_count": 47,
+        "n_unique_diameter_groups": 45,
+        "spearman_size_by_pc": {
+          "pc1": 0.3578392621870882,
+          "pc2": 0.5184453227931488,
+          "pc3": 0.3397891963109354,
+          "pc4": -0.32226613965744394,
+          "pc5": 0.08498023715415019,
+          "pc6": 0.4665349143610013,
+          "pc7": 0.255467720685112,
+          "pc8": -0.049011857707509876
+        }
+      },
+      {
+        "cycle_index_candidate": 4,
+        "target_order_matches_first_block": true,
+        "cluster0_count": 1,
+        "cluster1_count": 46,
+        "n_unique_diameter_groups": 45,
+        "spearman_size_by_pc": {
+          "pc1": 0.19407114624505925,
+          "pc2": 0.032806324110671935,
+          "pc3": 0.42252964426877465,
+          "pc4": 0.0015810276679841895,
+          "pc5": 0.1989459815546772,
+          "pc6": 0.16179183135704875,
+          "pc7": -0.25573122529644265,
+          "pc8": 0.15507246376811593
+        }
+      }
+    ],
+    "note": "The dataset provides no replicate or acquisition-order metadata; block index is an inference from repeated target order, not a verified measurement identifier."
+  },
+  "caveat": "Cluster structure and within-cluster associations are descriptive and data-reuse exploratory; cluster discovery is not independently validated and no molecular mechanism is assigned."
+}
