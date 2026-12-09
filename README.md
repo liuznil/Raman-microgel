@@ -1,13 +1,16 @@
 # Raman-microgel
 
-Reproducible analysis code and generated results for the study of Raman spectral
-representations and microgel particle-size association.
+Reproducible code and generated results for **“Raman Spectral Shape and
+Measurement-Block Effects in Microgel Size Analysis.”**
 
 ## Scope
 
-The workflow compares low-wavenumber (100--800 cm-1), fingerprint
-(800--1850 cm-1), global, fused, preprocessing, and compact spectral-envelope
-representations. Validation is grouped by exact DLS diameter to prevent repeated
+The workflow reanalyzes the public Raman--dynamic light scattering benchmark
+of 235 spectra, 47 reported microgel samples, and 45 recorded DLS diameter
+levels spanning 208--483 nm. It compares low-wavenumber (100--800 cm-1),
+fingerprint (800--1850 cm-1), global, fused, preprocessing, and compact
+spectral-envelope representations. Validation is grouped by exact DLS diameter
+to prevent repeated
 spectra from the same diameter from being split across training and test folds.
 Separate contiguous-range stress tests show that this interpolation-oriented
 validation does not establish reliable extrapolation. Exploratory split-conformal
@@ -27,6 +30,30 @@ transfer, comparable prediction from a very-smooth continuum, and exploratory
 spectral-shape/block associations that require independent controlled
 validation. Submission manuscripts, cover letters, checklists, review archives,
 and PDFs are maintained locally and are intentionally excluded from GitHub.
+
+## Key findings
+
+- Nested exact-diameter-grouped validation produced a group-balanced RMSE of
+  **47.97 nm**.
+- Contiguous-range holdout increased RMSE to **68.04 nm** overall and
+  **93.48 nm** at the range edges.
+- A very-smooth asymmetric least-squares continuum alone retained comparable
+  prediction performance (**47.39 nm RMSE**), indicating that broad spectral
+  shape is sufficient for the observed association in this benchmark.
+- Five consecutive 47-row blocks share identical diameter order. Because sample
+  and acquisition identifiers are absent, these are treated as inferred
+  candidate blocks rather than verified replicate cycles.
+- The normalized 740--760 cm-1 area and the
+  568--588/437--457 cm-1 log-area ratio track diameter in four candidate blocks.
+  A broad spectral-shape cluster is concentrated in the first block.
+- The 437--457 cm-1 window overlaps a broad silica-glass Raman feature. This
+  motivates a falsifiable sample/container optical-mixing hypothesis, not a
+  glass-specific attribution or a validated particle-sizing assay.
+
+These findings describe grouped predictive association and hypothesis-generating
+measurement effects. Independent preparation batches, sample identifiers,
+blank-vial and solvent measurements, alternative containers, and retained
+acquisition metadata are required before analytical transfer can be claimed.
 
 ## Contents
 
@@ -153,9 +180,9 @@ submission materials, or LaTeX build artifacts.
 
 The project software archive is:
 
-Liu, Z. (2026). *Raman-based microgel size regression under grouped validation:
-spectral representations and range applicability* (Version v8.0.1)
-[Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24688178
+Liu, Z. (2026). *Raman Spectral Shape and Measurement-Block Effects in Microgel
+Size Analysis* (Version v9.0.1) [Computer software]. Zenodo.
+https://doi.org/10.5281/zenodo.24990959
 
 The manuscript discussion also contextualizes transfer limits against:
 
